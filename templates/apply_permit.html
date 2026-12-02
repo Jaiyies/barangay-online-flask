@@ -2551,9 +2551,40 @@
 }
 .file-tag i { color: var(--primary-500); cursor: pointer; transition: color 0.15s; }
 .file-tag i:hover { color: var(--accent-600); }
-        
+  
+/* ===== VALID ID ERROR STATE ===== */
+.file-upload-area.error {
+    border: 2px dashed #dc3545 !important;
+    background: #fef2f2 !important;
+    box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1), 0 4px 12px rgba(220, 53, 69, 0.10) !important;
+}
 
+.file-upload-area.error i {
+    color: #dc3545 !important;
+}
 
+.file-upload-area.error p,
+.file-upload-area.error .file-types {
+    color: #991b1b !important;
+}
+
+.file-error-msg {
+    display: none;
+    color: #dc3545;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+.file-error-msg.show {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInSlide 0.25s ease;
+}
     </style>
     <script src="{{ url_for('static', filename='translations.js') }}"></script>
 </head>
@@ -2684,7 +2715,7 @@
                 <p>Barangay Sto. Niño Online Services</p>
             </div>
 
-                <form id="permitForm" method="POST" action="{{ url_for('apply_permit_post') }}" enctype="multipart/form-data">
+                <form id="permitForm" method="POST" action="{{ url_for('apply_permit_post') }}" enctype="multipart/form-data" novalidate>
     <div class="student-demo-notice" style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px 16px;border-radius:10px;margin:0 0 18px;font-size:14px;line-height:1.5;"><strong>Student project demo.</strong> Please do not upload real IDs or personal documents. Use sample or dummy files only.</div>
                 <div class="form-section-title"><i class="fas fa-info-circle"></i> <span data-translate="event_info">Event Information</span></div>
                 <div class="form-row">
@@ -2774,30 +2805,32 @@
                 </div>
  
               
-
-<!-- VALID ID VERIFICATION -->
-<div class="form-section-title">
-    <i class="fas fa-id-card"></i> 
-    <span data-translate="valid_id_verification">Valid ID Verification</span>
-</div>
+        <!-- VALID ID VERIFICATION -->
+<div class="form-section-title"><i class="fas fa-id-card"></i> <span data-translate="valid_id_verification">Valid ID Verification</span></div>
 
 <div class="form-group" style="margin-top: 15px; margin-bottom: 24px;">
-    <label>
-        <span data-translate="upload_clear_id">Upload a Clear Photo of Your Valid ID</span> 
-        <span class="required">*</span>
-    </label>
+    <label><span data-translate="upload_clear_id">Upload a Clear Photo of Your Valid ID</span> <span class="required">*</span></label>
     
     <div class="file-upload-area" id="validIdUploadArea" onclick="document.getElementById('validIdInput').click()">
         <i class="fas fa-id-card"></i>
         <p><strong data-translate="click_upload_drag">Click to upload or drag and drop</strong></p>
         <p class="file-types" data-translate="upload_format_note">JPG, PNG, PDF (Max: 5MB)</p>
-        <input type="file" name="valid_id" id="validIdInput" accept=".jpg,.jpeg,.png,.pdf" required style="display: none;">
     </div>
     
-    <!-- ISA LANG ITO DAPAT -->
-    <div class="file-list" id="validIdFileList"></div>
-</div>
+    <!-- ILABAS ANG INPUT AT SIGURADUHING NAKA-HIDE -->
+    <input type="file" name="valid_id" id="validIdInput" accept=".jpg,.jpeg,.png,.pdf" style="display: none !important;">
 
+    <!-- FILE PREVIEW LIST -->
+    <div class="file-list" id="validIdFileList"></div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="file-error-msg" id="validIdError">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>Please upload a valid ID before submitting.</span>
+    </div>
+</div>
+   
+     
 
 
                 <div class="form-section-title"><i class="fas fa-address-book"></i> <span data-translate="contact_info">Contact Information</span></div>
@@ -2817,11 +2850,16 @@
                 </div>
 
                 <div class="form-section-title"><i class="fas fa-upload"></i> <span data-translate="supporting_doc">Supporting Document</span></div>
-                <div class="form-group">
-                    <div class="file-input-wrapper">
-                        <input type="file" name="requirement" id="requirement" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx">
-                        <small data-translate="accepted_formats">Accepted formats: JPG, PNG, PDF, DOC, DOCX (Max 5MB)</small>
+                <div class="form-group" style="margin-top: 15px; margin-bottom: 24px;">
+                    <div class="file-upload-area" id="requirementUploadArea" onclick="document.getElementById('requirement').click()">
+                        <i class="fas fa-file-upload"></i>
+                        <p><strong data-translate="click_upload_drag">Click to upload or drag and drop</strong></p>
+                        <p class="file-types" data-translate="accepted_formats">Accepted formats: JPG, PNG, PDF, DOC, DOCX (Max 5MB)</p>
                     </div>
+
+                    <input type="file" name="requirement" id="requirement" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none !important;">
+
+                    <div class="file-list" id="requirementFileList"></div>
                 </div>
 
                 <div class="terms-section" id="termsSection">
@@ -2859,6 +2897,35 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> <span data-translate="submit_app">Submit Application</span>
+                    </button>
+                    <button type="button" class="btn-cancel" id="clearBtn">
+                        <i class="fas fa-undo"></i> <span data-translate="clear_form">Clear Form</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </main>
+
+    
+
+    <!-- ===== JS: TERMS TOGGLE ===== -->
+    <script>
+    function toggleTerms() {
+        const body = document.getElementById('termsBody');
+        const icon = document.getElementById('termsToggleIcon');
+        if (body) body.classList.toggle('open');
+        if (icon) icon.classList.toggle('active');
+    }
+    </script>
+
+</body>
+</html>
 
                 <div class="form-actions">
                     <button type="button" class="btn-submit" id="submitBtn">
@@ -3730,7 +3797,23 @@ endTimeInput.addEventListener('change', function() {
                 }
             });
          
-                        if (!isValid) {
+                        // ===== VALID ID: pula kapag walang file =====
+            const vIdInput = document.getElementById('validIdInput');
+            const vIdArea = document.getElementById('validIdUploadArea');
+            const vIdError = document.getElementById('validIdError');
+            if (vIdInput && vIdArea) {
+                if (!vIdInput.files || vIdInput.files.length === 0) {
+                    vIdArea.classList.add('error');
+                    if (vIdError) vIdError.classList.add('show');
+                    if (!firstErrorField) firstErrorField = vIdArea;
+                    isValid = false;
+                } else {
+                    vIdArea.classList.remove('error');
+                    if (vIdError) vIdError.classList.remove('show');
+                }
+            }
+
+            if (!isValid) {
                 // Tinanggal ang alert() para walang popup
                 resetSubmitBtn();
                 if (firstErrorField) {
@@ -3780,17 +3863,6 @@ endTimeInput.addEventListener('change', function() {
                 return;
             }
 
-            // VALID ID VALIDATION
-const validIdInput = document.getElementById('validIdInput');
-const validIdUploadArea = document.getElementById('validIdUploadArea');
-if (validIdInput && validIdInput.files.length === 0) {
-    validIdUploadArea.style.borderColor = '#dc3545';
-    alert(lang === 'tl' ? 'Mangyaring mag-upload ng malinaw na larawan ng iyong Valid ID.' : 'Please upload a clear photo of your Valid ID.');
-    validIdUploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    resetSubmitBtn();
-    return;
-}
-
             if (statusDiv.classList.contains('unavailable')) {
                 alert(lang === 'tl' ? 'Hindi available ang slot na ito. Pakisuri muna ang availability.' : 'This time slot is not available. Please check the availability first.');
                 resetSubmitBtn();
@@ -3839,7 +3911,12 @@ if (document.getElementById('validIdInput')) {
 if (document.getElementById('validIdUploadArea')) {
     document.getElementById('validIdUploadArea').style.borderColor = '';
     document.getElementById('validIdUploadArea').style.background = '';
+    document.getElementById('validIdUploadArea').classList.remove('error');
 }
+if (document.getElementById('validIdError')) {
+    document.getElementById('validIdError').classList.remove('show');
+}
+if (window.resetUploadUI) window.resetUploadUI();
 
                     const today = new Date();
                     const minDate = new Date(today);
@@ -3896,7 +3973,11 @@ if (document.getElementById('validIdUploadArea')) {
             if (validIdUploadArea) {
                 validIdUploadArea.style.borderColor = '';
                 validIdUploadArea.style.background = '';
+                validIdUploadArea.classList.remove('error');
             }
+            const validIdErrorClr = document.getElementById('validIdError');
+            if (validIdErrorClr) validIdErrorClr.classList.remove('show');
+            if (window.resetUploadUI) window.resetUploadUI();
 
             // Reset event date display at hidden input
             const eventDateDisplay = document.getElementById('eventDateDisplay');
@@ -3948,74 +4029,6 @@ if (document.getElementById('validIdUploadArea')) {
         // ===== END CLEAR FORM CONFIRMATION =====
 
 
-        // ===== VALID ID UPLOAD HANDLER =====
-document.addEventListener('DOMContentLoaded', function() {
-    const validIdInput = document.getElementById('validIdInput');
-    const validIdFileList = document.getElementById('validIdFileList');
-    const validIdUploadArea = document.getElementById('validIdUploadArea');
-
-    if (validIdInput) {
-        validIdInput.addEventListener('change', function() {
-            updateValidIdList(this.files);
-            if (this.files.length > 0) {
-                validIdUploadArea.style.borderColor = '#1a6b42';
-                validIdUploadArea.style.background = 'var(--primary-50)';
-            }
-        });
-    }
-
-    // Drag & drop support
-    if (validIdUploadArea) {
-        validIdUploadArea.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            this.style.borderColor = 'var(--primary-500)';
-            this.style.background = 'var(--primary-50)';
-        });
-        validIdUploadArea.addEventListener('dragleave', function(e) {
-            e.preventDefault();
-            if (validIdInput.files.length === 0) {
-                this.style.borderColor = 'var(--neutral-200)';
-                this.style.background = 'var(--neutral-50)';
-            }
-        });
-        validIdUploadArea.addEventListener('drop', function(e) {
-            e.preventDefault();
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                validIdInput.files = files;
-                updateValidIdList(files);
-                validIdUploadArea.style.borderColor = '#1a6b42';
-                validIdUploadArea.style.background = 'var(--primary-50)';
-            }
-        });
-    }
-
-    function updateValidIdList(files) {
-        validIdFileList.innerHTML = '';
-        if (files.length === 0) return;
-        for (let i = 0; i < files.length; i++) {
-            const tag = document.createElement('span');
-            tag.className = 'file-tag';
-            tag.innerHTML = `<i class="fas fa-file"></i> ${files[i].name} (${(files[i].size / 1024).toFixed(1)} KB) <i class="fas fa-times" onclick="removeValidIdFile(event, ${i})"></i>`;
-            validIdFileList.appendChild(tag);
-        }
-    }
-
-    window.removeValidIdFile = function(event, index) {
-        event.stopPropagation(); // Para hindi mag-trigger yung click ng buong box
-        const dt = new DataTransfer();
-        const files = validIdInput.files;
-        for (let i = 0; i < files.length; i++) {
-            if (i !== index) dt.items.add(files[i]);
-        }
-        validIdInput.files = dt.files;
-        updateValidIdList(validIdInput.files);
-        if (validIdInput.files.length === 0) {
-            validIdUploadArea.style.borderColor = 'var(--neutral-200)';
-            validIdUploadArea.style.background = 'var(--neutral-50)';
-        }
-    };
-});
               
 // ============================================================
 // ===== CLEAR RED VALIDATION STATE ON USER INPUT (PERMIT) =====
@@ -4110,20 +4123,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Valid ID upload — clear red kapag may file na
-    const validIdInput = document.getElementById('validIdInput');
-    if (validIdInput) {
-        validIdInput.addEventListener('change', function() {
-            if (this.files.length > 0) {
-                const area = document.getElementById('validIdUploadArea');
-                if (area) {
-                    area.style.borderColor = '#1a6b42';
-                    area.style.background = 'var(--primary-50)';
-                }
-            }
-        });
-    }
-
     // Terms checkbox — clear error state kapag na-check
     const termsCb = document.getElementById('termsCheckbox');
     if (termsCb) {
@@ -4174,6 +4173,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
 
     </script>
 
@@ -4248,5 +4248,114 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     </script>
     
+    
+
+
+
+
+
+<!-- ===== UPLOAD UI: Valid ID + Supporting Document (preview, X, drag & drop) ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function setupUpload(inputId, areaId, listId, errId, required) {
+        const input  = document.getElementById(inputId);
+        const area   = document.getElementById(areaId);
+        const list   = document.getElementById(listId);
+        const errMsg = document.getElementById(errId);
+        if (!input || !area || !list) return null;
+
+        // Walang file -> normal na itsura (pula lang kapag nag-Submit nang walang file)
+        function setNeutral() {
+            area.style.borderColor = '';
+            area.style.background = '';
+        }
+
+        // Walang laman matapos tanggalin ang file -> pula ulit
+        function setError() {
+            area.classList.add('error');
+            if (errMsg) errMsg.classList.add('show');
+        }
+
+        // May file -> green, wala nang pula
+        function setFilled() {
+            area.style.borderColor = '#1a6b42';
+            area.style.background = 'var(--primary-50)';
+            area.classList.remove('error');
+            if (errMsg) errMsg.classList.remove('show');
+        }
+
+        function render() {
+            list.innerHTML = '';
+            const file = input.files && input.files[0];
+            if (!file) { setNeutral(); return; }
+            setFilled();
+
+            const tag = document.createElement('span');
+            tag.className = 'file-tag';
+
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-file';
+
+            const name = document.createElement('span');
+            name.textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+
+            const x = document.createElement('i');
+            x.className = 'fas fa-times';
+            x.title = 'Remove file';
+            x.addEventListener('click', function (e) {
+                e.stopPropagation();
+                input.value = '';   // tanggal ang file
+                render();           // mawawala ang pic
+                if (required) setError();   // pula ulit (Valid ID lang; optional ang iba)
+            });
+
+            tag.appendChild(icon);
+            tag.appendChild(name);
+            tag.appendChild(x);
+            list.appendChild(tag);
+        }
+
+        input.addEventListener('change', render);
+
+        area.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            area.style.borderColor = 'var(--primary-500)';
+            area.style.background = 'var(--primary-50)';
+        });
+        area.addEventListener('dragleave', function (e) {
+            e.preventDefault();
+            render();
+        });
+        area.addEventListener('drop', function (e) {
+            e.preventDefault();
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (!f) { render(); return; }
+            // Sundin din ang accepted formats ng input
+            const dt = new DataTransfer();
+            dt.items.add(f);
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change'));   // para tumakbo rin ang 5MB check
+        });
+
+        return function reset() {
+            list.innerHTML = '';
+            area.classList.remove('error');
+            if (errMsg) errMsg.classList.remove('show');
+            setNeutral();
+        };
+    }
+
+    const resetValidId = setupUpload('validIdInput', 'validIdUploadArea', 'validIdFileList', 'validIdError', true);
+    const resetSupport = setupUpload('requirement', 'requirementUploadArea', 'requirementFileList', null, false);
+
+    // Tinatawag pagkatapos ng successful submit at ng Clear Form
+    window.resetUploadUI = function () {
+        if (resetValidId) resetValidId();
+        if (resetSupport) resetSupport();
+    };
+});
+</script>
+
 </body>
 </html>

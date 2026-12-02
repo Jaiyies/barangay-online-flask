@@ -1331,6 +1331,49 @@
         .file-tag i { color: var(--primary-500); cursor: pointer; transition: color 0.15s; }
         .file-tag i:hover { color: var(--accent-600); }
 
+        /* ===== VALID ID ERROR STATE ===== */
+.file-upload-area.error {
+    border-color: #dc3545 !important;
+    background: #fef2f2 !important;
+    animation: shakeError 0.4s ease;
+}
+
+.file-upload-area.error i {
+    color: #dc3545 !important;
+}
+
+.file-upload-area.error p,
+.file-upload-area.error .file-types {
+    color: #991b1b !important;
+}
+
+@keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+.file-error-msg {
+    display: none;
+    color: #dc3545;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+.file-error-msg.show {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInSlide 0.25s ease;
+}
+
         .consent-section {
             margin: 32px 0 24px;
             background: linear-gradient(135deg, var(--neutral-50), #f7fbf9);
@@ -2182,7 +2225,8 @@
                 <p>Barangay Sto. Niño Online Services</p>
             </div>
 
-            <form id="clearanceForm" action="{{ url_for('submit_document_request') }}" method="POST" enctype="multipart/form-data">
+            <form id="clearanceForm" action="{{ url_for('submit_document_request') }}" method="POST" enctype="multipart/form-data" novalidate>
+
     <div class="student-demo-notice" style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px 16px;border-radius:10px;margin:0 0 18px;font-size:14px;line-height:1.5;"><strong>Student project demo.</strong> Please do not upload real IDs or personal documents. Use sample or dummy files only.</div>
                 <div class="form-section-title"><i class="fas fa-file-alt"></i> Document Type</div>
                 <div class="form-row">
@@ -2261,21 +2305,21 @@
                             </div>
                         </div>
                     </div>
-                   <div class="form-col">
-    <div class="form-group">
-        <label for="age"><span data-translate="age">Age</span> <span class="required">*</span></label>
-        <input type="number" name="age" id="age" placeholder="Age" min="0" max="120" required>
-        <!-- IDINAGDAG NA WARNING TEXT -->
-         <small id="ageWarning" style="display: block; color: var(--neutral-500); font-size: 0.75rem; font-weight: 500; margin-top: 6px;">
-            Allowed: 18 years old and above only.
-        </small>
-    </div>
-</div>
-
+                    
                     <div class="form-col">
                         <div class="form-group">
                             <label for="dob"><span data-translate="dob">Date of Birth</span> <span class="required">*</span></label>
                             <input type="date" name="dob" id="dob" required>
+                        </div>
+                    </div>
+
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="age"><span data-translate="age">Age</span> <span class="required">*</span></label>
+                            <input type="number" name="age" id="age" placeholder="Age" min="0" max="120" required>
+                            <small id="ageWarning" style="display: block; color: var(--neutral-500); font-size: 0.75rem; font-weight: 500; margin-top: 6px;">
+                                Allowed: 18 years old and above only.
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -2462,18 +2506,24 @@
 
 <div class="form-group" style="margin-top: 15px; margin-bottom: 24px;">
     <label><span data-translate="upload_clear_id">Upload a Clear Photo of Your Valid ID</span> <span class="required">*</span></label>
-    
+
     <div class="file-upload-area" id="validIdUploadArea" onclick="document.getElementById('validIdInput').click()">
         <i class="fas fa-id-card"></i>
         <p><strong data-translate="click_upload_drag">Click to upload or drag and drop</strong></p>
         <p class="file-types" data-translate="upload_format_note">JPG, PNG, PDF (Max: 5MB)</p>
-        <input type="file" name="valid_id" id="validIdInput" accept=".jpg,.jpeg,.png,.pdf" required style="display: none;">
     </div>
-    
-    <!-- ISA LANG ITO DAPAT -->
-    <div class="file-list" id="validIdFileList"></div>
-</div>
 
+    <input type="file" name="valid_id" id="validIdInput" accept=".jpg,.jpeg,.png,.pdf" style="display: none !important;">
+
+    <!-- FILE PREVIEW LIST -->
+    <div class="file-list" id="validIdFileList"></div>
+
+    <!-- ERROR MESSAGE -->
+    <div class="file-error-msg" id="validIdError">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>Please upload a valid ID before submitting.</span>
+    </div>
+</div>
                 <div class="form-row">
                     <div class="form-col">
                         <div class="form-group">
@@ -2919,10 +2969,6 @@
                 });
         }
 
-        document.getElementById('validIdFileList').innerHTML = '';
-        if (document.getElementById('validIdInput')) document.getElementById('validIdInput').value = '';
-        if (document.getElementById('validIdUploadArea')) document.getElementById('validIdUploadArea').style.borderColor = '#cbd5e1';
-
         // Function para pag pinindot yung announcement sa loob ng bell
         function openAnnouncementFromBell(announcementId) {
             fetch('/api/announcement/' + announcementId + '/mark-read', { method: 'POST' })
@@ -3104,12 +3150,7 @@
             if (document.getElementById('fileInput')) document.getElementById('fileInput').value = '';
 
             // Reset valid ID
-            document.getElementById('validIdFileList').innerHTML = '';
-            if (document.getElementById('validIdInput')) {
-                document.getElementById('validIdInput').value = '';
-                document.getElementById('validIdUploadArea').style.borderColor = '#cbd5e1';
-                document.getElementById('validIdUploadArea').style.background = 'var(--neutral-50)';
-            }
+            if (window.resetValidIdUI) window.resetValidIdUI();
 
             // Reset date
             document.getElementById('signatureDate').value = new Date().toISOString().split('T')[0];
@@ -3139,11 +3180,6 @@
             }
         });    
 
-        document.getElementById('validIdFileList').innerHTML = '';
-        if (document.getElementById('validIdInput')) {
-            document.getElementById('validIdInput').value = '';
-            document.getElementById('validIdUploadArea').style.borderColor = '#cbd5e1';
-        }
       document.querySelectorAll('input, textarea').forEach(field => {
     field.addEventListener('input', function() {
         this.style.borderColor = '#dde8e1';
@@ -3174,10 +3210,6 @@ document.querySelectorAll('.custom-select-option').forEach(opt => {
 // Clear red state sa file upload areas
 document.getElementById('fileInput')?.addEventListener('change', function() {
     const area = document.getElementById('fileUploadArea');
-    if (area) { area.style.borderColor = ''; area.style.background = ''; }
-});
-document.getElementById('validIdInput')?.addEventListener('change', function() {
-    const area = document.getElementById('validIdUploadArea');
     if (area) { area.style.borderColor = ''; area.style.background = ''; }
 });
 
@@ -3218,18 +3250,6 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             }
 
              // 🔥 BAGONG DAGDAG: Age validation bago mag-submit
-    const ageInput = document.getElementById('age');
-    const calculatedAge = parseInt(ageInput.value, 10);
-    
-    if (isNaN(calculatedAge) || calculatedAge < 18) {
-        ageInput.style.borderColor = '#dc3545';
-        ageInput.style.boxShadow = '0 0 0 4px rgba(220, 53, 69, 0.1)';
-        ageInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        ageInput.focus();
-        resetSubmitBtn();
-        return; // Harangin ang submit
-    }
-    
             form.querySelectorAll('input, textarea, select').forEach(f => f.style.borderColor = '');
             form.querySelectorAll('.custom-select-trigger').forEach(t => t.style.borderColor = '');
             
@@ -3265,6 +3285,16 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
                 }
             });
 
+            // Age validation (18 pataas) - kasama na sa iisang validation pass
+            const ageInput = document.getElementById('age');
+            const calculatedAge = parseInt(ageInput.value, 10);
+            if (isNaN(calculatedAge) || calculatedAge < 18) {
+                ageInput.style.borderColor = '#dc3545';
+                ageInput.style.boxShadow = '0 0 0 4px rgba(220, 53, 69, 0.1)';
+                if (!firstError) firstError = ageInput;
+                valid = false;
+            }
+
             const docType = document.getElementById('documentType').value;
             if (docType === 'proof_residency') {
                 if (fileInput.files.length === 0) {
@@ -3277,10 +3307,23 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             // VALID ID VALIDATION
             const validIdInput = document.getElementById('validIdInput');
             const validIdUploadArea = document.getElementById('validIdUploadArea');
-            if (validIdInput && validIdInput.files.length === 0) {
-                validIdUploadArea.style.borderColor = '#dc3545';
-                if (!firstError) firstError = validIdUploadArea;
-                valid = false;
+            const validIdErrorEl = document.getElementById('validIdError');
+            if (validIdInput && validIdUploadArea) {
+                if (validIdInput.files.length === 0) {
+                    validIdUploadArea.classList.remove('error');
+                    void validIdUploadArea.offsetWidth;          // para mag-shake ulit
+                    validIdUploadArea.classList.add('error');
+                    if (validIdErrorEl) {
+                        const sp = validIdErrorEl.querySelector('span');
+                        if (sp) sp.textContent = 'Please upload a valid ID before submitting.';
+                        validIdErrorEl.classList.add('show');
+                    }
+                    if (!firstError) firstError = validIdUploadArea;
+                    valid = false;
+                } else {
+                    validIdUploadArea.classList.remove('error');
+                    if (validIdErrorEl) validIdErrorEl.classList.remove('show');
+                }
             }
 
                         if (!valid) {
@@ -3357,6 +3400,7 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
                     document.getElementById('areaRepSection').classList.remove('visible');
                     resetCustomSelects();
                     if (fileUploadArea) fileUploadArea.style.borderColor = '#cbd5e1';
+                    if (window.resetValidIdUI) window.resetValidIdUI();
                     document.querySelectorAll('input, textarea').forEach(f => {
                         f.style.borderColor = '#dde8e1';
                     });
@@ -3372,77 +3416,7 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             });
         });
 
-        // ===== VALID ID UPLOAD HANDLER =====
-        document.addEventListener('DOMContentLoaded', function() {
-            const validIdInput = document.getElementById('validIdInput');
-            const validIdFileList = document.getElementById('validIdFileList');
-            const validIdUploadArea = document.getElementById('validIdUploadArea');
-
-            if (validIdInput) {
-                // Trigger kapag nag-select ng file
-                validIdInput.addEventListener('change', function() {
-                    updateValidIdList(this.files);
-                    if (this.files.length > 0) {
-                        validIdUploadArea.style.borderColor = '#1a6b42';
-                        validIdUploadArea.style.background = 'var(--primary-50)';
-                    }
-                });
-            }
-
-            // Drag & drop support
-            if (validIdUploadArea) {
-                validIdUploadArea.addEventListener('dragover', function(e) {
-                    e.preventDefault();
-                    this.style.borderColor = 'var(--primary-500)';
-                    this.style.background = 'var(--primary-50)';
-                });
-                validIdUploadArea.addEventListener('dragleave', function(e) {
-                    e.preventDefault();
-                    if (validIdInput.files.length === 0) {
-                        this.style.borderColor = 'var(--neutral-200)';
-                        this.style.background = 'var(--neutral-50)';
-                    }
-                });
-                validIdUploadArea.addEventListener('drop', function(e) {
-                    e.preventDefault();
-                    const files = e.dataTransfer.files;
-                    if (files.length > 0) {
-                        validIdInput.files = files;
-                        updateValidIdList(files);
-                        validIdUploadArea.style.borderColor = '#1a6b42';
-                        validIdUploadArea.style.background = 'var(--primary-50)';
-                    }
-                });
-            }
-
-            function updateValidIdList(files) {
-                validIdFileList.innerHTML = '';
-                if (files.length === 0) return;
-                for (let i = 0; i < files.length; i++) {
-                    const tag = document.createElement('span');
-                    tag.className = 'file-tag';
-                    tag.innerHTML = `<i class="fas fa-file"></i> ${files[i].name} (${(files[i].size / 1024).toFixed(1)} KB) <i class="fas fa-times" onclick="removeValidIdFile(event, ${i})"></i>`;
-                    validIdFileList.appendChild(tag);
-                }
-            }
-
-                       window.removeValidIdFile = function(event, index) {
-                event.stopPropagation();
-                event.preventDefault();
-                const dt = new DataTransfer();
-                const files = validIdInput.files;
-                for (let i = 0; i < files.length; i++) {
-                    if (i !== index) dt.items.add(files[i]);
-                }
-                validIdInput.files = dt.files;
-                updateValidIdList(validIdInput.files);
-                if (validIdInput.files.length === 0) {
-                    validIdUploadArea.style.borderColor = 'var(--neutral-200)';
-                    validIdUploadArea.style.background = 'var(--neutral-50)';
-                }
-            };
-        });
-    </script>
+</script>
 
      <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
     <script>
@@ -3451,6 +3425,128 @@ document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
                 window.location.reload();
             }
         });
+    </script>
+
+    
+
+    <!-- ===== VALID ID UPLOAD UI (iisang handler: preview, X, red state, drag & drop) ===== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const input  = document.getElementById('validIdInput');
+        const area   = document.getElementById('validIdUploadArea');
+        const list   = document.getElementById('validIdFileList');
+        const errMsg = document.getElementById('validIdError');
+        if (!input || !area || !list) return;
+
+        const DEFAULT_MSG = 'Please upload a valid ID before submitting.';
+        const ALLOWED = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+        const MAX_BYTES = 5 * 1024 * 1024;
+
+        function checkFile(file) {
+            if (!ALLOWED.includes(file.type)) return 'Invalid file type. Please upload JPG, PNG, or PDF.';
+            if (file.size > MAX_BYTES) return 'File is too large. Maximum size is 5MB.';
+            return '';
+        }
+
+        function setNeutral() {
+            area.style.borderColor = '';
+            area.style.background = '';
+        }
+
+        function setError(message) {
+            area.classList.remove('error');
+            void area.offsetWidth;                 // para mag-shake ulit
+            area.classList.add('error');
+            if (errMsg) {
+                const sp = errMsg.querySelector('span');
+                if (sp) sp.textContent = message || DEFAULT_MSG;
+                errMsg.classList.add('show');
+            }
+        }
+
+        function clearError() {
+            area.classList.remove('error');
+            if (errMsg) errMsg.classList.remove('show');
+        }
+
+        function render() {
+            list.innerHTML = '';
+            const file = input.files && input.files[0];
+            if (!file) { setNeutral(); return; }
+
+            area.style.borderColor = '#1a6b42';
+            area.style.background = 'var(--primary-50)';
+            clearError();
+
+            const tag = document.createElement('span');
+            tag.className = 'file-tag';
+
+            const icon = document.createElement('i');
+            icon.className = 'fas ' + (file.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image');
+
+            const name = document.createElement('span');
+            name.textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+
+            const x = document.createElement('i');
+            x.className = 'fas fa-times';
+            x.title = 'Remove file';
+            x.addEventListener('click', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                input.value = '';      // tanggal ang file
+                render();              // mawawala ang pic
+                setError();            // pula ulit kasi required ang Valid ID
+            });
+
+            tag.appendChild(icon);
+            tag.appendChild(name);
+            tag.appendChild(x);
+            list.appendChild(tag);
+        }
+
+        function accept(file) {
+            const problem = checkFile(file);
+            if (problem) {
+                input.value = '';
+                render();
+                setError(problem);
+                return;
+            }
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            render();
+        }
+
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            if (file) accept(file); else render();   // cancel sa file dialog -> normal lang
+        });
+
+        area.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            area.style.borderColor = 'var(--primary-500)';
+            area.style.background = 'var(--primary-50)';
+        });
+        area.addEventListener('dragleave', function (e) {
+            e.preventDefault();
+            render();
+        });
+        area.addEventListener('drop', function (e) {
+            e.preventDefault();
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) accept(f); else render();
+        });
+
+        // Para sa Clear Form at pagkatapos ng successful submit
+        window.resetValidIdUI = function () {
+            input.value = '';
+            list.innerHTML = '';
+            clearError();
+            setNeutral();
+            if (errMsg) { const sp = errMsg.querySelector('span'); if (sp) sp.textContent = DEFAULT_MSG; }
+        };
+    });
     </script>
 
 </body>

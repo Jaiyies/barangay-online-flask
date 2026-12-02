@@ -1118,12 +1118,61 @@
     width: 100%;
 }
 
-.custom-cal-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 0 10px;
+/* ===== FORCE CENTER FIX FOR MOBILE ===== */
+@media (max-width: 576px) {
+    /* 1. I-override lahat ng existing na settings */
+    .custom-cal-top {
+        display: flex !important;
+        flex-direction: row !important; /* Siguraduhing row, hindi column */
+        justify-content: center !important; /* Force center */
+        align-items: center !important;
+        width: 100% !important;
+        padding: 0 !important; /* Alisin ang padding para walang bias */
+        gap: 8px !important;
+    }
+
+    /* 2. Ayusin ang Title (December 2026) */
+    .custom-cal-top h2 {
+        font-size: 1.25rem !important;
+        text-align: center !important;
+        margin: 0 !important;
+        padding: 0 5px !important;
+        flex: 0 1 auto !important; /* Huwag i-force na kumuha ng space, hayaan lang sa gitna */
+        white-space: nowrap !important; /* Huwag mag-wrap sa dalawang linya */
+        line-height: 1.2 !important;
+    }
+
+    /* 3. Siguraduhing maliit lang ang arrows at hindi mag-o-overflow */
+    .custom-nav-btn {
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0 !important; /* Bawal lumaki o lumiit */
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+    }
+
+    /* 4. Bottom buttons (Today, Month, Year) - pantay pantay at gitna */
+    .custom-cal-bottom {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 8px !important;
+        margin-top: 15px !important;
+    }
+
+    .custom-cal-bottom > button,
+    .custom-dropdown {
+        flex: 1 1 30% !important; /* Hatiin sa tatlo */
+        min-width: 80px !important;
+        margin: 0 !important;
+    }
+
+    .custom-dropdown > button {
+        width: 100% !important;
+    }
 }
 
 .custom-cal-top h2 {
@@ -1240,6 +1289,66 @@
     color: var(--primary-800);
     font-weight: 700;
 }
+
+/* ===== THE ULTIMATE MOBILE CALENDAR HEADER FIX ===== */
+@media (max-width: 576px) {
+    /* 1. Force nating maging flex container na naka-center */
+    .custom-cal-top {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important; /* Ibig sabihin, arrows sa dulo, title sa gitna */
+        align-items: center !important;
+        width: 100% !important;
+        padding: 0 5px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 2. Ito ang pinaka-importante: Bigyan ng flex: 1 ang title */
+    .custom-cal-top h2 {
+        flex: 1 !important; /* Kukunin lahat ng espasyo sa gitna */
+        font-size: 1.3rem !important;
+        font-weight: 800 !important;
+        text-align: center !important; /* Force center ang text */
+        margin: 0 !important;
+        padding: 0 !important;
+        white-space: nowrap !important; /* Bawal pumunta sa next line */
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    /* 3. Siguraduhing maliit lang at hindi lumolobo ang arrows */
+    .custom-nav-btn {
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0 !important; /* Bawal liitan o palakihin */
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+    }
+
+    /* 4. Ayusin ang bottom buttons (Today, Month, Year) */
+    .custom-cal-bottom {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 8px !important;
+        margin-top: 15px !important;
+    }
+
+    .custom-cal-bottom > button,
+    .custom-dropdown {
+        flex: 1 1 30% !important; /* Hatiin sa tatlo */
+        min-width: 80px !important;
+        margin: 0 !important;
+    }
+
+    .custom-dropdown > button {
+        width: 100% !important;
+    }
+}
+
     </style>
     <script src="{{ url_for('static', filename='translations.js') }}"></script>
 </head>

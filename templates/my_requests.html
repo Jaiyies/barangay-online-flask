@@ -1473,14 +1473,56 @@
             .sidebar-toggle {
                 display: flex !important; 
             }
-
-            .request-card { flex-direction: column; align-items: flex-start; }
-            .request-right { width: 100%; justify-content: space-between; }
+                        /* FIX FOR MOBILE REQUEST CARDS */
+            .request-card { 
+                display: grid;
+                grid-template-columns: 1fr; /* Isang column lang */
+                padding: 16px;
+                gap: 12px;
+            }
+            .request-info {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .request-right { 
+                width: 100%; 
+                display: grid;
+                grid-template-columns: 1fr 1fr; /* Dalawang column para sa buttons */
+                gap: 8px;
+                padding-top: 12px;
+                border-top: 1px dashed var(--neutral-200);
+            }
+            
+            /* Status badge - sakupin ang buong lapad sa unang row */
+            .request-right .status-badge {
+                grid-column: 1 / -1; /* Sakupin lahat ng column */
+                justify-content: center;
+                width: 100%;
+                font-size: 0.75rem;
+                padding: 8px 10px;
+            }
+            
+            /* Cancel at View buttons - magkatabi */
+            .request-right .btn-cancel,
+            .request-right .btn-view {
+                width: 100%;
+                justify-content: center;
+                font-size: 0.75rem;
+                padding: 8px 10px;
+            }
+            
+            /* Kung walang cancel button (halimbawa approved na), */
+            /* yung view button ang sasakop sa buong row */
+            .request-right .btn-view:only-of-type {
+                grid-column: 1 / -1;
+            }
+            
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .page-header-card h1 { font-size: 1.4rem; }
             .page-header-card h1 i { font-size: 1.2rem; padding: 10px; }
         }
-
         @media (max-width: 992px) {
             .sidebar.expanded-mobile {
                 width: var(--sidebar-width) !important;
@@ -1656,8 +1698,34 @@
                 padding-bottom: 10px;
                 margin-bottom: 12px;
             }
-            .modal-body strong {
+                        .modal-body strong {
                 font-size: 0.75rem; 
+            }
+            
+                        /* FIX FOR SMALL PHONES */
+            .request-card {
+                padding: 14px;
+            }
+            .request-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 1.1rem;
+            }
+            .request-info .details h4 {
+                font-size: 0.9rem;
+            }
+            .request-right {
+                grid-template-columns: 1fr; /* Isang column na lang sa maliit na phone */
+                gap: 6px;
+            }
+            .request-right .status-badge {
+                grid-column: auto; /* Alisin ang span */
+                padding: 10px;
+            }
+            .request-right .btn-cancel,
+            .request-right .btn-view {
+                width: 100%;
+                padding: 10px;
             }
         }
     </style>

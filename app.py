@@ -1761,19 +1761,30 @@ def submit_document_request():
             if uploaded and uploaded.filename:
                 file_data = save_uploaded_file(uploaded)
 
-                        # ✅ VALID ID UPLOAD
+                               
+                                # ✅ VALID ID UPLOAD — STEP 5 SERVER-SIDE VALIDATION
         valid_id_data = None
-        if 'valid_id' in request.files:
-            uploaded_id = request.files['valid_id']
-            if uploaded_id and uploaded_id.filename:
-                valid_id_data = save_uploaded_file(uploaded_id)
-                if not valid_id_data:
-                    conn.close() if conn else None
-                    return jsonify({'error': 'Invalid Valid ID file type. Allowed: JPG, PNG, PDF'}), 400
-            else:
-                return jsonify({'error': 'Valid ID is required. Please upload a clear photo of your ID.'}), 400
-        else:
+        uploaded_id = request.files.get('valid_id')
+        
+        if not uploaded_id or not uploaded_id.filename:
             return jsonify({'error': 'Valid ID is required. Please upload a clear photo of your ID.'}), 400
+        
+        # Validate file extension
+        allowed_id_ext = {'jpg', 'jpeg', 'png', 'pdf'}
+        id_filename = uploaded_id.filename.lower()
+        if '.' not in id_filename or id_filename.rsplit('.', 1)[1] not in allowed_id_ext:
+            return jsonify({'error': 'Invalid Valid ID file type. Allowed: JPG, PNG, PDF'}), 400
+        
+        # Validate file size (5MB)
+        uploaded_id.seek(0, os.SEEK_END)
+        id_size = uploaded_id.tell()
+        uploaded_id.seek(0)
+        if id_size > 5 * 1024 * 1024:
+            return jsonify({'error': 'Valid ID file is too large. Maximum size is 5MB.'}), 400
+        
+        valid_id_data = save_uploaded_file(uploaded_id)
+        if not valid_id_data:
+            return jsonify({'error': 'Failed to save Valid ID. Please try again.'}), 400
 
         conn = get_db()
         cursor = conn.cursor(dictionary=True)
