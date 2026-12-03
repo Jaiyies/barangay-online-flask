@@ -1023,6 +1023,7 @@
         .stat-card.rejected,
         .stat-card.processing,
         .stat-card.ready,
+        .stat-card.cancelled,
         .stat-card.events {
             border-left: 1.5px solid var(--neutral-100);
         }
@@ -1032,6 +1033,7 @@
         .stat-card.rejected .stat-number,
         .stat-card.processing .stat-number,
         .stat-card.ready .stat-number,
+        .stat-card.cancelled .stat-number,
         .stat-card.events .stat-number {
             color: var(--primary-800);
         }
@@ -1370,6 +1372,49 @@
             letter-spacing: 0.04em;
         }
 
+        /* ===== PROFESSIONAL DETAILS MODAL ===== */
+        .detail-modal { max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; }
+        .detail-modal .modal-header { padding: 22px 28px; }
+        .detail-modal .modal-header small { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.8; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 2px; }
+        .detail-body { padding: 26px 28px 8px; overflow-y: auto; }
+        .detail-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--neutral-100); }
+        .detail-title { font-size: 1.25rem; font-weight: 800; color: var(--primary-800); letter-spacing: -0.02em; line-height: 1.25; margin: 0; word-break: break-word; }
+        .detail-ref { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--primary-700); background: var(--neutral-50); border: 1px solid var(--neutral-100); padding: 4px 6px 4px 12px; border-radius: 50px; }
+        .detail-copy { border: none; background: white; color: var(--primary-700); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.7rem; box-shadow: 0 1px 2px rgba(15,61,42,0.12); transition: all 0.2s; }
+        .detail-copy:hover { background: var(--primary-700); color: white; }
+        .detail-status { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 50px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--neutral-50); color: var(--neutral-700); border: 1px solid var(--neutral-100); }
+        .detail-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+        .detail-status.pending { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .detail-status.processing { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .detail-status.ready_for_pickup, .detail-status.approved, .detail-status.completed, .detail-status.released { background: var(--primary-50); color: var(--primary-600); border-color: var(--primary-200); }
+        .detail-status.rejected, .detail-status.cancelled { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+        .detail-steps { display: flex; align-items: flex-start; margin: 22px 0 6px; }
+        .detail-steps.hidden { display: none; }
+        .detail-step { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; font-size: 0.7rem; font-weight: 700; color: var(--neutral-500); letter-spacing: 0.03em; text-transform: uppercase; gap: 8px; }
+        .detail-step::before { content: ''; position: absolute; top: 13px; left: -50%; width: 100%; height: 3px; background: var(--neutral-100); z-index: 0; }
+        .detail-step:first-child::before { display: none; }
+        .detail-step .dot { width: 28px; height: 28px; border-radius: 50%; background: white; border: 2px solid var(--neutral-100); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: transparent; position: relative; z-index: 1; transition: all 0.3s; }
+        .detail-step.done .dot, .detail-step.current .dot { background: var(--primary-500); border-color: var(--primary-500); color: white; }
+        .detail-step.current .dot { box-shadow: 0 0 0 5px var(--primary-100); }
+        .detail-step.done::before, .detail-step.current::before { background: var(--primary-500); }
+        .detail-step.done, .detail-step.current { color: var(--primary-700); }
+
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+        .detail-item { background: var(--neutral-50); border: 1px solid var(--neutral-100); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+        .detail-item.full { grid-column: 1 / -1; }
+        .detail-label { display: flex; align-items: center; gap: 7px; font-size: 0.68rem; font-weight: 800; color: var(--neutral-500); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+        .detail-label i { color: var(--primary-500); font-size: 0.8rem; }
+        .detail-value { display: block; font-size: 0.92rem; font-weight: 600; color: var(--neutral-900); line-height: 1.5; word-break: break-word; white-space: pre-line; }
+        .detail-note { margin-top: 14px; border-radius: 14px; padding: 14px 16px; background: var(--primary-50); border: 1px solid var(--primary-100); border-left: 4px solid var(--primary-500); }
+        .detail-note.negative { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+        .detail-note.hidden { display: none; }
+        .detail-note .detail-label { color: var(--primary-700); }
+        .detail-note.negative .detail-label, .detail-note.negative .detail-label i { color: #dc2626; }
+        .detail-footer { padding: 18px 28px 24px; display: flex; justify-content: flex-end; }
+        .btn-close-detail { padding: 11px 28px; border-radius: 12px; border: 1.5px solid var(--neutral-100); background: white; color: var(--primary-800); font-weight: 700; font-size: 0.85rem; font-family: inherit; cursor: pointer; transition: all 0.25s; }
+        .btn-close-detail:hover { background: var(--primary-800); color: white; border-color: var(--primary-800); }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 1200px) {
             .split-view { flex-direction: column; height: auto; }
@@ -1575,7 +1620,23 @@
             .main-content { padding: 20px 16px; }
             .card { padding: 22px; border-radius: 18px; }
             .card-title { font-size: 1rem; margin-bottom: 22px; padding-bottom: 16px; }
-            .stats-grid { grid-template-columns: 1fr; }
+            /* Details modal sa phone */
+            .detail-modal { max-width: 94%; }
+            .detail-modal .modal-header { padding: 16px 20px; }
+            .detail-body { padding: 20px 18px 4px; }
+            .detail-hero { flex-direction: column; gap: 12px; }
+            .detail-title { font-size: 1.1rem; }
+            .detail-grid { grid-template-columns: 1fr; gap: 10px; }
+            .detail-step { font-size: 0.6rem; }
+            .detail-footer { padding: 14px 18px 20px; }
+            .btn-close-detail { width: 100%; }
+            /* Mobile: 2 columns para hindi sobrang haba ng page */
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-card { padding: 16px 14px; border-radius: 14px; }
+            .stat-card .stat-number { font-size: 1.6rem; }
+            .stat-card .stat-label { font-size: 0.68rem; letter-spacing: 0.03em; line-height: 1.3; }
+            /* Kapag odd ang bilang ng cards, full-width ang huli */
+            .stats-grid .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
             .header-title-section h1 {
                 font-size: 1.5rem;
@@ -1853,7 +1914,7 @@
                     <div class="stat-label"><span data-translate="total_docs">Total Documents</span></div>
                 </div>
                 <div class="stat-card pending">
-                    <div class="stat-number">{{ pending_docs or 0 }}</div>
+                    <div class="stat-number" id="pendingDocsCount">{{ pending_docs or 0 }}</div>
                     <div class="stat-label"><span data-translate="pending">Pending</span></div>
                 </div>
                              <div class="stat-card processing">
@@ -1867,6 +1928,10 @@
                 <div class="stat-card rejected">
                     <div class="stat-number">{{ rejected_docs or 0 }}</div>
                     <div class="stat-label"><span data-translate="rejected">Rejected</span></div>
+                </div>
+                <div class="stat-card cancelled">
+                    <div class="stat-number" id="cancelledDocsCount">{{ cancelled_docs or 0 }}</div>
+                    <div class="stat-label"><span data-translate="cancelled">Cancelled</span></div>
                 </div>
             </div>
         </div>
@@ -1883,7 +1948,7 @@
                     <div class="stat-label"><span data-translate="total_permits">Total Permits</span></div>
                 </div>
                 <div class="stat-card pending">
-                    <div class="stat-number">{{ pending_events or 0 }}</div>
+                    <div class="stat-number" id="pendingEventsCount">{{ pending_events or 0 }}</div>
                     <div class="stat-label"><span data-translate="pending">Pending</span></div>
                 </div>
                 <div class="stat-card approved">
@@ -1893,6 +1958,10 @@
                 <div class="stat-card rejected">
                     <div class="stat-number">{{ rejected_events or 0 }}</div>
                     <div class="stat-label"><span data-translate="rejected">Rejected</span></div>
+                </div>
+                <div class="stat-card cancelled">
+                    <div class="stat-number" id="cancelledEventsCount">{{ cancelled_events or 0 }}</div>
+                    <div class="stat-label"><span data-translate="cancelled">Cancelled</span></div>
                 </div>
             </div>
         </div>
@@ -2021,6 +2090,7 @@
                                 data-venue="{{ req.venue or 'N/A' }}"
                                 data-purpose="{{ req.purpose or 'N/A' }}"
                                 data-description="{{ req.event_description or 'N/A' }}"
+                                data-notes="{{ req.admin_remarks or 'N/A' }}"
                                 onclick="showEventModal(this)">
                                 <i class="fas fa-eye"></i> <span data-translate="view">View</span>
                             </button>
@@ -2042,39 +2112,96 @@
 
     <!-- ===== DOCUMENT MODAL ===== -->
     <div class="modal-overlay hidden" id="documentModal">
-        <div class="modal-box">
+        <div class="modal-box detail-modal">
             <div class="modal-header">
                 <h3><i class="fas fa-file-alt"></i> <span class="translatable">Document Details</span></h3>
-                <button class="modal-close-btn" onclick="closeDocumentModal()">&times;</button>
+                <button class="modal-close-btn" onclick="closeDocumentModal()" aria-label="Close">&times;</button>
             </div>
-            <div class="modal-body">
-                <p><strong class="translatable">Document Type:</strong> <span id="modalDocType"></span></p>
-                <p><strong class="translatable">Reference No:</strong> <span id="modalDocRef"></span></p>
-                <p><strong class="translatable">Date Requested:</strong> <span id="modalDocDate"></span></p>
-                <p><strong class="translatable">Purpose:</strong> <span id="modalDocPurpose"></span></p>
-            
-                <p><strong class="translatable">Status:</strong> <span id="modalDocStatus"></span></p>
+            <div class="modal-body detail-body">
+                <div class="detail-hero">
+                    <div>
+                        <h4 class="detail-title" id="modalDocType"></h4>
+                        <div class="detail-ref">
+                            <span id="modalDocRef"></span>
+                            <button type="button" class="detail-copy" title="Copy" onclick="copyRef('modalDocRef', this)"><i class="far fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <span class="detail-status" id="modalDocStatus"></span>
+                </div>
+                <div class="detail-steps" id="docSteps">
+                    <div class="detail-step" data-step="pending"><span class="dot"><i class="fas fa-check"></i></span><span data-translate="pending">Pending</span></div>
+                    <div class="detail-step" data-step="processing"><span class="dot"><i class="fas fa-check"></i></span><span data-translate="processing">Processing</span></div>
+                    <div class="detail-step" data-step="ready_for_pickup"><span class="dot"><i class="fas fa-check"></i></span><span data-translate="ready_for_pickup">Ready for Pickup</span></div>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-item full">
+                        <span class="detail-label"><i class="far fa-calendar-alt"></i> <span class="translatable">Date Requested</span></span>
+                        <span class="detail-value" id="modalDocDate"></span>
+                    </div>
+                    <div class="detail-item full">
+                        <span class="detail-label"><i class="far fa-comment-alt"></i> <span class="translatable">Purpose</span></span>
+                        <span class="detail-value" id="modalDocPurpose"></span>
+                    </div>
+                </div>
+                <div class="detail-note hidden" id="docNoteBox">
+                    <span class="detail-label"><i class="fas fa-info-circle"></i> <span>Remarks</span></span>
+                    <span class="detail-value" id="modalDocNotes"></span>
+                </div>
             </div>
+            <div class="detail-footer"><button type="button" class="btn-close-detail" onclick="closeDocumentModal()">Close</button></div>
         </div>
     </div>
 
     <!-- ===== EVENT MODAL ===== -->
     <div class="modal-overlay hidden" id="eventModal">
-        <div class="modal-box">
+        <div class="modal-box detail-modal">
             <div class="modal-header">
                 <h3><i class="fas fa-calendar-check"></i> <span class="translatable">Event Permit Details</span></h3>
-                <button class="modal-close-btn" onclick="closeEventModal()">&times;</button>
+                <button class="modal-close-btn" onclick="closeEventModal()" aria-label="Close">&times;</button>
             </div>
-            <div class="modal-body">
-                <p><strong class="translatable">Event Name:</strong> <span id="modalEventName"></span></p>
-                <p><strong class="translatable">Reference No:</strong> <span id="modalEventRef"></span></p>
-                <p><strong class="translatable">Event Date:</strong> <span id="modalEventDate"></span></p>
-                <p><strong class="translatable">Event Time:</strong> <span id="modalEventTime"></span></p>
-                <p><strong class="translatable">Venue:</strong> <span id="modalEventVenue"></span></p>
-                <p><strong class="translatable">Purpose:</strong> <span id="modalEventPurpose"></span></p>
-                <p><strong class="translatable">Description:</strong> <span id="modalEventDescription"></span></p>
-                <p><strong class="translatable">Status:</strong> <span id="modalEventStatus"></span></p>
+            <div class="modal-body detail-body">
+                <div class="detail-hero">
+                    <div>
+                        <h4 class="detail-title" id="modalEventName"></h4>
+                        <div class="detail-ref">
+                            <span id="modalEventRef"></span>
+                            <button type="button" class="detail-copy" title="Copy" onclick="copyRef('modalEventRef', this)"><i class="far fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <span class="detail-status" id="modalEventStatus"></span>
+                </div>
+                <div class="detail-steps" id="eventSteps">
+                    <div class="detail-step" data-step="pending"><span class="dot"><i class="fas fa-check"></i></span><span data-translate="pending">Pending</span></div>
+                    <div class="detail-step" data-step="approved"><span class="dot"><i class="fas fa-check"></i></span><span data-translate="approved">Approved</span></div>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="far fa-calendar-alt"></i> <span class="translatable">Event Date</span></span>
+                        <span class="detail-value" id="modalEventDate"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label"><i class="far fa-clock"></i> <span class="translatable">Event Time</span></span>
+                        <span class="detail-value" id="modalEventTime"></span>
+                    </div>
+                    <div class="detail-item full">
+                        <span class="detail-label"><i class="fas fa-map-marker-alt"></i> <span class="translatable">Venue</span></span>
+                        <span class="detail-value" id="modalEventVenue"></span>
+                    </div>
+                    <div class="detail-item full">
+                        <span class="detail-label"><i class="far fa-comment-alt"></i> <span class="translatable">Purpose</span></span>
+                        <span class="detail-value" id="modalEventPurpose"></span>
+                    </div>
+                    <div class="detail-item full">
+                        <span class="detail-label"><i class="fas fa-align-left"></i> <span class="translatable">Description</span></span>
+                        <span class="detail-value" id="modalEventDescription"></span>
+                    </div>
+                </div>
+                <div class="detail-note hidden" id="eventNoteBox">
+                    <span class="detail-label"><i class="fas fa-info-circle"></i> <span>Remarks</span></span>
+                    <span class="detail-value" id="modalEventNotes"></span>
+                </div>
             </div>
+            <div class="detail-footer"><button type="button" class="btn-close-detail" onclick="closeEventModal()">Close</button></div>
         </div>
     </div>
     <!-- ===== CANCEL CONFIRMATION MODAL ===== -->
@@ -2361,13 +2488,53 @@
             e.stopPropagation();
         });
 
+        // ===== DETAILS MODAL HELPERS =====
+        function setDetailStatus(pillId, stepsId, noteBoxId, noteId, btn, order) {
+            const label = btn.dataset.status || 'N/A';
+            const key = label.toLowerCase().trim().replace(/\s+/g, '_');
+            const pill = document.getElementById(pillId);
+            pill.textContent = label;
+            pill.className = 'detail-status ' + key;
+
+            const steps = document.getElementById(stepsId);
+            const negative = (key === 'rejected' || key === 'cancelled');
+            steps.classList.toggle('hidden', negative);
+            let idx = order.indexOf(key);
+            if (idx === -1 && !negative) idx = order.length - 1; // completed/released = tapos na lahat
+            steps.querySelectorAll('.detail-step').forEach(function (el, i) {
+                el.classList.remove('done', 'current');
+                if (i < idx) el.classList.add('done');
+                else if (i === idx) el.classList.add('current');
+            });
+
+            const notes = (btn.dataset.notes || '').trim();
+            const box = document.getElementById(noteBoxId);
+            const hasNotes = notes && notes.toUpperCase() !== 'N/A';
+            box.classList.toggle('hidden', !hasNotes);
+            box.classList.toggle('negative', negative);
+            document.getElementById(noteId).textContent = hasNotes ? notes : '';
+        }
+
+        function copyRef(spanId, btnEl) {
+            const text = document.getElementById(spanId).textContent;
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(text).then(function () {
+                const icon = btnEl.querySelector('i');
+                icon.className = 'fas fa-check';
+                setTimeout(function () { icon.className = 'far fa-copy'; }, 1500);
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeDocumentModal(); closeEventModal(); }
+        });
+
         function showDocumentModal(btn) {
             document.getElementById('modalDocType').textContent = btn.dataset.type || 'N/A';
             document.getElementById('modalDocRef').textContent = btn.dataset.ref || 'N/A';
             document.getElementById('modalDocDate').textContent = btn.dataset.date || 'N/A';
             document.getElementById('modalDocPurpose').textContent = btn.dataset.purpose || 'N/A';
-           
-            document.getElementById('modalDocStatus').textContent = btn.dataset.status || 'N/A';
+            setDetailStatus('modalDocStatus', 'docSteps', 'docNoteBox', 'modalDocNotes', btn, ['pending', 'processing', 'ready_for_pickup']);
             document.getElementById('documentModal').classList.remove('hidden');
         }
 
@@ -2383,7 +2550,7 @@
             document.getElementById('modalEventVenue').textContent = btn.dataset.venue || 'N/A';
             document.getElementById('modalEventPurpose').textContent = btn.dataset.purpose || 'N/A';
             document.getElementById('modalEventDescription').textContent = btn.dataset.description || 'N/A';
-            document.getElementById('modalEventStatus').textContent = btn.dataset.status || 'N/A';
+            setDetailStatus('modalEventStatus', 'eventSteps', 'eventNoteBox', 'modalEventNotes', btn, ['pending', 'approved']);
             document.getElementById('eventModal').classList.remove('hidden');
         }
 
@@ -2431,6 +2598,7 @@
             if (!currentCancelType || !currentCancelId || !currentCancelBtn) return;
 
             const btnElement = currentCancelBtn;
+            const cancelledType = currentCancelType; // i-save bago ma-reset ng closeCancelModal()
             const originalText = btnElement.innerHTML;
             
             // I-disable ang button sa modal at palitan ng loading
@@ -2476,6 +2644,13 @@
 
                     // 5. Itago ang Cancel button
                     btnElement.style.display = 'none';
+
+                    // 5b. I-update agad ang stat cards (Pending -1, Cancelled +1)
+                    const isDoc = (cancelledType === 'doc');
+                    const pendingEl = document.getElementById(isDoc ? 'pendingDocsCount' : 'pendingEventsCount');
+                    const cancelledEl = document.getElementById(isDoc ? 'cancelledDocsCount' : 'cancelledEventsCount');
+                    if (pendingEl) pendingEl.textContent = Math.max(0, (parseInt(pendingEl.textContent) || 0) - 1);
+                    if (cancelledEl) cancelledEl.textContent = (parseInt(cancelledEl.textContent) || 0) + 1;
 
                     // 6. (OPTIONAL) Kung gusto mong mawala agad-agad yung buong card na may animation:
                     // requestCard.style.transition = 'all 0.3s ease';
