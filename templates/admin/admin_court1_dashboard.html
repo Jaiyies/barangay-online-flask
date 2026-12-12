@@ -1158,6 +1158,46 @@ new Chart(document.getElementById('statusChart'), {
     });
 </script>
 
+<!-- ===== BACK BUTTON = REFRESH LANG (DAGDAG) ===== -->
+<script>
+(function () {
+        var URL_NOW = window.location.href;
+
+        // 1) Pag-load: gumawa ng "harang" na history entry (kung wala pa)
+        if (!(history.state && history.state.dashGuard)) {
+            history.replaceState({ dashBase: true }, '', URL_NOW);
+            history.pushState({ dashGuard: true }, '', URL_NOW);
+        }
+
+        // 2) Pagkatapos ng unang click/tap/key, mag-push ulit
+        //    (nilalaktawan ng Chrome ang entries na walang user interaction)
+        var armed = false;
+        var evs = ['pointerdown', 'click', 'keydown', 'touchstart'];
+        function armAfterGesture() {
+            if (armed) return;
+            armed = true;
+            history.pushState({ dashGuard: true }, '', URL_NOW);
+            evs.forEach(function (ev) {
+                document.removeEventListener(ev, armAfterGesture, true);
+            });
+        }
+        evs.forEach(function (ev) {
+            document.addEventListener(ev, armAfterGesture, true);
+        });
+
+        // 3) Pag pinindot ang Back: refresh lang, hindi aalis sa dashboard
+        //    stopImmediatePropagation = para hindi tumakbo ang ibang popstate
+        //    handler sa baba (hal. yong nagla-logout)
+        window.addEventListener('popstate', function (e) {
+            e.stopImmediatePropagation();
+            if (e.state && e.state.dashBase) {
+                history.pushState({ dashGuard: true }, '', URL_NOW);
+            }
+            window.location.reload();
+        });
+})();
+</script>
+
 <script>
 (function() {
     window.addEventListener('pageshow', function(event) {
