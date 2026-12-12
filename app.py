@@ -605,8 +605,8 @@ def prevent_back_button_cache(response):
         'admin_documents_residency', 'admin_documents_ready',
         'head_admin_all_documents', 'head_admin_events', 'admin_activity_logs'
     ]
-    
-    if request.endpoint in protected_endpoints:
+
+    if request.endpoint in protected_endpoints or request.endpoint == 'login':
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0, private'
         response.headers['Pragma'] = 'no-cache'
         response.headers['Expires'] = '0'
@@ -640,26 +640,10 @@ def block_browser_navigation_and_maintenance():
                 flash('The system is currently under maintenance. Please try again later.', 'warning')
                 return redirect(url_for('login'))
     
-    # --- PART C: HARDCORE SESSION LOCK ---
-    if 'user_id' in session:
-        referer = request.headers.get('Referer', '')
-        if request.endpoint == 'login' and request.method == 'GET':
-            if referer and request.host_url in referer and '/login' not in referer:
-                role = session.get('role')
-                if role == 'head_admin':
-                    return redirect(url_for('head_admin_dashboard'))
-                elif role == 'admin_documents':
-                    return redirect(url_for('sec_admin_dashboard'))
-                elif role == 'admin_court_1':
-                    return redirect(url_for('court1_dashboard'))
-                elif role == 'admin_court_2':
-                    return redirect(url_for('court2_dashboard'))
-                elif role == 'admin_court_3':
-                    return redirect(url_for('court3_dashboard'))
-                elif role == 'admin_court_4':
-                    return redirect(url_for('court4_dashboard'))
-                return redirect(url_for('dashboard'))
-        return
+     # --- PART C: BACK TO LOGIN = LOGOUT ---
+    if 'user_id' in session and request.endpoint == 'login' and request.method == 'GET':
+        session.clear()
+        session.modified = True
    
 # ============================================================
 # ✅ PASSWORD VERSION CHECK (Force logout pag pinalitan ng head admin)
