@@ -1569,21 +1569,45 @@ document.addEventListener('DOMContentLoaded', function() {
     </script>
 
 
-  <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
+  <!-- ===== BACK BUTTON = REFRESH LANG (hindi login) ===== -->
     <script>
         (function () {
-            // Gawing "dashboard" yong current history entry, tapos mag-push ng isa pa
-            // para pag nag-back, dashboard pa rin ang babagsakan (hindi login).
-            history.replaceState({ page: 'dashboard' }, '', window.location.href);
-            history.pushState({ page: 'dashboard' }, '', window.location.href);
+            var URL_NOW = window.location.href;
 
-            // Pag pinindot ang Back: ibalik agad sa dashboard at mag-refresh lang.
-            window.addEventListener('popstate', function () {
-                history.pushState({ page: 'dashboard' }, '', window.location.href);
+            function isGuard(st) { return st && st.dashGuard; }
+
+            // 1) Pag-load: gumawa ng "harang" na history entry (kung wala pa)
+            if (!isGuard(history.state)) {
+                history.replaceState({ dashBase: true }, '', URL_NOW);
+                history.pushState({ dashGuard: true }, '', URL_NOW);
+            }
+
+            // 2) Pagkatapos ng unang click/tap/key ng user, mag-push ulit.
+            //    Kailangan to dahil nilalaktawan ng Chrome ang entries na
+            //    ginawa nang walang interaction ng user.
+            var armed = false;
+            function armAfterGesture() {
+                if (armed) return;
+                armed = true;
+                history.pushState({ dashGuard: true }, '', URL_NOW);
+                ['pointerdown', 'click', 'keydown', 'touchstart'].forEach(function (ev) {
+                    document.removeEventListener(ev, armAfterGesture, true);
+                });
+            }
+            ['pointerdown', 'click', 'keydown', 'touchstart'].forEach(function (ev) {
+                document.addEventListener(ev, armAfterGesture, true);
+            });
+
+            // 3) Pag pinindot ang Back: refresh lang, hindi aalis sa dashboard
+            window.addEventListener('popstate', function (e) {
+                if (e.state && e.state.dashBase) {
+                    // nakabalik sa pinaka-base entry: ibalik ang harang
+                    history.pushState({ dashGuard: true }, '', URL_NOW);
+                }
                 window.location.reload();
             });
 
-            // Kung galing sa browser cache (bfcache), mag-reload din.
+            // 4) Galing sa browser cache (bfcache): mag-reload din
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     window.location.reload();
