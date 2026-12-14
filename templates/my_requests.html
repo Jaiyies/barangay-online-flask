@@ -2016,6 +2016,7 @@
                                 data-type="{{ req.document_type|replace('_', ' ')|title }}"
                                 data-ref="{{ req.reference_number or 'N/A' }}"
                                 data-date="{{ req.created_at.strftime('%b %d, %Y') if req.created_at else 'N/A' }}"
+                                data-approved-at="{{ req.approved_at.isoformat() if req.approved_at else '' }}"
                                 data-status="{{ req.status|replace('_', ' ')|title }}"
                                 data-purpose="{{ req.purpose or 'N/A' }}"
                                 data-notes="{{ req.admin_remarks or 'N/A' }}"
@@ -2085,6 +2086,7 @@
                                 data-name="{{ req.event_name }}"
                                 data-ref="{{ req.reference_number or 'N/A' }}"
                                 data-date="{{ req.event_date.strftime('%b %d, %Y') if req.event_date else 'N/A' }}"
+                                data-approved-at="{{ req.approved_at.isoformat() if req.approved_at else '' }}"
                                 data-status="{{ req.status|title }}"
                                 data-time="{{ req.start_time }} - {{ req.end_time }}"
                                 data-venue="{{ req.venue or 'N/A' }}"
@@ -2680,7 +2682,40 @@
                 closeCancelModal();
             });
 
+ // ===== AUTO-HIDE APPROVED REQUESTS OLDER THAN 30 DAYS =====
+        (function autoHideOldApprovedRequests() {
+            const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
 
+            document.querySelectorAll('.request-card').forEach(function (card) {
+                const viewBtn = card.querySelector('.btn-view');
+                if (!viewBtn) return;
+
+                const status = (viewBtn.dataset.status || '').toLowerCase();
+                const approvedAtRaw = viewBtn.dataset.approvedAt;
+
+                const isApproved = status === 'approved' 
+                    || status === 'ready for pickup' 
+                    || status === 'ready_for_pickup';
+                if (!isApproved || !approvedAtRaw) return;
+
+                const approvedAt = new Date(approvedAtRaw).getTime();
+                if (isNaN(approvedAt)) return;
+
+                if (now - approvedAt >= THIRTY_DAYS_MS) {
+                    card.remove();
+                }
+            });
+        })();
+    </script>
+
+     <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
+       <script>
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
         }
     </script>
 
