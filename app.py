@@ -2157,41 +2157,46 @@ def head_admin_dashboard():
     cursor.execute("SELECT COUNT(*) as total FROM users WHERE role IN ('head_admin', 'admin_court_1', 'admin_court_2', 'admin_court_3', 'admin_court_4', 'admin_documents')")
     total_admins = cursor.fetchone()['total']
 
-    # DOCUMENTS
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests")
-    total_requests = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests WHERE status = 'pending'")
-    docs_pending = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests WHERE status = 'processing'")
-    docs_processing = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests WHERE status = 'ready_for_pickup'")
-    docs_ready = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests WHERE status = 'rejected'")
-    docs_rejected = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM document_requests WHERE status = 'cancelled'")
-    docs_cancelled = cursor.fetchone()['total']
+    # ---- Stats at pending lists = BUWAN NA ITO LANG ----
+    today = datetime.date.today()
+    cur_month, cur_year = today.month, today.year
+    month_label = today.strftime('%B %Y')
 
-    # EVENTS
-    cursor.execute("SELECT COUNT(*) as total FROM event_permits")
-    total_events = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM event_permits WHERE status = 'pending'")
-    events_pending = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM event_permits WHERE status = 'approved'")
-    events_approved = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM event_permits WHERE status = 'rejected'")
-    events_rejected = cursor.fetchone()['total']
-    cursor.execute("SELECT COUNT(*) as total FROM event_permits WHERE status = 'cancelled'")
-    events_cancelled = cursor.fetchone()['total']
+    def month_count(table, date_col, status=None):
+        sql = (f"SELECT COUNT(*) as total FROM {table} "
+               f"WHERE MONTH({date_col}) = %s AND YEAR({date_col}) = %s")
+        params = [cur_month, cur_year]
+        if status:
+            sql += " AND status = %s"
+            params.append(status)
+        cursor.execute(sql, tuple(params))
+        return cursor.fetchone()['total']
 
-    # PENDING LISTS
+    # DOCUMENTS (this month)
+    total_requests = month_count('document_requests', 'created_at')
+    docs_pending = month_count('document_requests', 'created_at', 'pending')
+    docs_processing = month_count('document_requests', 'created_at', 'processing')
+    docs_ready = month_count('document_requests', 'created_at', 'ready_for_pickup')
+    docs_rejected = month_count('document_requests', 'created_at', 'rejected')
+    docs_cancelled = month_count('document_requests', 'created_at', 'cancelled')
+
+    # EVENTS (this month)
+    total_events = month_count('event_permits', 'requested_at')
+    events_pending = month_count('event_permits', 'requested_at', 'pending')
+    events_approved = month_count('event_permits', 'requested_at', 'approved')
+    events_rejected = month_count('event_permits', 'requested_at', 'rejected')
+    events_cancelled = month_count('event_permits', 'requested_at', 'cancelled')
+
+    # PENDING LISTS (this month)
     cursor.execute("""
         SELECT d.*, u.first_name, u.last_name, u.email
         FROM document_requests d
         JOIN users u ON d.user_id = u.id
         WHERE d.status = 'pending'
-       ORDER BY d.created_at ASC
+          AND MONTH(d.created_at) = %s AND YEAR(d.created_at) = %s
+        ORDER BY d.created_at ASC
         LIMIT 5
-    """)
+    """, (cur_month, cur_year))
     pending_documents = cursor.fetchall()
 
     cursor.execute("""
@@ -2199,9 +2204,10 @@ def head_admin_dashboard():
         FROM event_permits e
         JOIN users u ON e.user_id = u.id
         WHERE e.status = 'pending'
+          AND MONTH(e.requested_at) = %s AND YEAR(e.requested_at) = %s
         ORDER BY e.requested_at ASC
         LIMIT 5
-    """)
+    """, (cur_month, cur_year))
     pending_events_list = cursor.fetchall()
 
     # MONTHLY DATA
@@ -2240,7 +2246,8 @@ def head_admin_dashboard():
                          pending_documents=pending_documents,
                          pending_events_list=pending_events_list,
                          monthly_docs_data=monthly_docs_data,
-                         monthly_events_data=monthly_events_data)
+                         monthly_events_data=monthly_events_data,
+                         month_label=month_label)
 
 @app.route('/head-admin/all-documents')
 def head_admin_all_documents():

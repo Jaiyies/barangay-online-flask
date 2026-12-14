@@ -978,14 +978,14 @@
             </div>
             <div class="stat-card">
                 <div class="stat-info">
-                    <h4>Documents</h4>
+                    <h4>Documents <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h4>
                     <div class="stat-number">{{ total_requests|default(0, true) }}</div>
                 </div>
                 <div class="stat-icon" style="color:#f59e0b;"><i class="fas fa-file-alt"></i></div>
             </div>
             <div class="stat-card">
                 <div class="stat-info">
-                    <h4>Events</h4>
+                    <h4>Events <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h4>
                     <div class="stat-number">{{ total_events|default(0, true) }}</div>
                 </div>
                 <div class="stat-icon" style="color:#22c55e;"><i class="fas fa-calendar-alt"></i></div>
@@ -995,7 +995,7 @@
         <!-- TWO PIE CHARTS -->
         <div class="charts-row">
             <div class="chart-box">
-                <h3><i class="fas fa-file-alt"></i> Document Status</h3>
+                <h3><i class="fas fa-file-alt"></i> Document Status <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
                 <div class="chart-container-pie">
                     <canvas id="docStatusChart"></canvas>
                 </div>
@@ -1007,7 +1007,7 @@
                 </div>
             </div>
             <div class="chart-box">
-                <h3><i class="fas fa-calendar-alt"></i> Event Status</h3>
+                <h3><i class="fas fa-calendar-alt"></i> Event Status <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
                 <div class="chart-container-pie">
                     <canvas id="eventStatusChart"></canvas>
                 </div>
@@ -1031,7 +1031,7 @@
         <div class="table-section">
             <div class="table-header">
                 <div class="table-header-left">
-                    <h3><i class="fas fa-clock"></i> Pending Requests</h3>
+                    <h3><i class="fas fa-clock"></i> Pending Requests <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
                     <span class="last-updated">
                         <i class="fas fa-sync-alt"></i>
                         Updated: <span id="lastUpdated">Just now</span>
