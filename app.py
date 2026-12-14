@@ -2508,7 +2508,7 @@ def sec_admin_dashboard():
 
 @app.route('/admin/documents')
 def admin_documents():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
 
@@ -2526,7 +2526,7 @@ def admin_documents():
 
 @app.route('/admin/documents/clearance')
 def admin_documents_clearance():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
     conn = get_db()
@@ -2544,7 +2544,7 @@ def admin_documents_clearance():
 
 @app.route('/admin/documents/ready-for-pickup')
 def admin_documents_ready():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
     conn = get_db()
@@ -2562,7 +2562,7 @@ def admin_documents_ready():
 
 @app.route('/admin/upload-final-document', methods=['POST'])
 def upload_final_document():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         return jsonify({'error': 'Unauthorized'}), 401
 
     doc_id = request.form.get('doc_id')
@@ -2621,7 +2621,7 @@ def upload_final_document():
 
 @app.route('/admin/documents/indigency')
 def admin_documents_indigency():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
     conn = get_db()
@@ -2639,7 +2639,7 @@ def admin_documents_indigency():
 
 @app.route('/admin/documents/residency')
 def admin_documents_residency():
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
     conn = get_db()
@@ -3404,7 +3404,7 @@ def admin_activity_logs():
 
 @app.route('/admin/update-document-status/<int:doc_id>', methods=['POST'])
 def update_document_status(doc_id):
-    if 'user_id' not in session or session.get('role') not in ['head_admin', 'admin_documents']:
+    if 'user_id' not in session or session.get('role') != 'admin_documents':
         return jsonify({'error': 'Unauthorized'}), 401
 
     data = request.json
@@ -3573,7 +3573,7 @@ def verify_document(token):
     if not doc:
         flash('Invalid or Expired QR Code.', 'danger')
         return redirect(url_for('admin_documents'))
-    if session.get('role') not in ['head_admin', 'admin_documents']:
+    if session.get('role') != 'admin_documents':
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('login'))
     return render_template('admin/verify_document.html', doc=doc)
