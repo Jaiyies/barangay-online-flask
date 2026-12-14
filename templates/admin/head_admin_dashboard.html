@@ -816,12 +816,29 @@
         }
         /* ===== END DETAILS MODAL CSS ===== */
 
+        /* ===== LAYOUT FIXES ===== */
+        .stat-sub { font-size: 11px; color: #8a9a8f; font-weight: 500; margin-top: 7px; }
+        .month-tag {
+            margin-left: auto; font-size: 11px; font-weight: 700;
+            color: #1a5d3a; background: #e8f5ee;
+            padding: 4px 12px; border-radius: 30px; white-space: nowrap;
+        }
+        .table-header h3 .month-tag { margin-left: 4px; }
+        .chart-box h3, .chart-box-full h3, .table-header h3 { flex-wrap: wrap; }
+        .charts-row > .chart-box { min-width: 0; }
+        .chart-container-pie { min-width: 0; position: relative; }
+        table { min-width: 680px; }
+        tbody td:nth-child(1), tbody td:nth-child(5),
+        tbody td:nth-child(6), tbody td:nth-child(7) { white-space: nowrap; }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 1200px) {
-            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            /* 5 cards -> 3 sa taas, 2 sa baba (walang naiiwang mag-isa) */
+            .stats-grid { grid-template-columns: repeat(6, 1fr); }
+            .stat-card { grid-column: span 2; }
+            .stat-card:nth-child(n+4) { grid-column: span 3; }
         }
         @media (max-width: 1024px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .charts-row { grid-template-columns: 1fr; }
         }
         @media (max-width: 768px) {
@@ -836,6 +853,8 @@
             body.sidebar-expanded .main-with-sidebar { margin-left: 240px; }
             .big-card { padding: 18px; border-radius: 20px; }
             .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .stat-card, .stat-card:nth-child(n+4) { grid-column: auto; }
+            .stat-card:last-child { grid-column: 1 / -1; }
             .stat-number { font-size: 24px; }
             .welcome-banner { min-height: 160px; }
             .welcome-banner-content { padding: 24px 22px; min-height: 160px; }
@@ -845,6 +864,7 @@
         }
         @media (max-width: 480px) {
             .stats-grid { grid-template-columns: 1fr; }
+            .stat-card:last-child { grid-column: auto; }
             .table-header { flex-direction: column; align-items: flex-start; }
         }
     </style>
@@ -959,6 +979,7 @@
                 <div class="stat-info">
                     <h4>Total Users</h4>
                     <div class="stat-number">{{ total_users|default(0, true) }}</div>
+                    <div class="stat-sub">All time</div>
                 </div>
                 <div class="stat-icon" style="color:#1a5d3a;"><i class="fas fa-users"></i></div>
             </div>
@@ -966,6 +987,7 @@
                 <div class="stat-info">
                     <h4>Residents</h4>
                     <div class="stat-number">{{ total_residents|default(0, true) }}</div>
+                    <div class="stat-sub">All time</div>
                 </div>
                 <div class="stat-icon" style="color:#3b82f6;"><i class="fas fa-user"></i></div>
             </div>
@@ -973,20 +995,23 @@
                 <div class="stat-info">
                     <h4>Admins</h4>
                     <div class="stat-number">{{ total_admins|default(0, true) }}</div>
+                    <div class="stat-sub">All time</div>
                 </div>
                 <div class="stat-icon" style="color:#8b5cf6;"><i class="fas fa-user-shield"></i></div>
             </div>
             <div class="stat-card">
                 <div class="stat-info">
-                    <h4>Documents <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h4>
+                    <h4>Documents</h4>
                     <div class="stat-number">{{ total_requests|default(0, true) }}</div>
+                    <div class="stat-sub">{{ month_label|default('This month', true) }}</div>
                 </div>
                 <div class="stat-icon" style="color:#f59e0b;"><i class="fas fa-file-alt"></i></div>
             </div>
             <div class="stat-card">
                 <div class="stat-info">
-                    <h4>Events <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h4>
+                    <h4>Events</h4>
                     <div class="stat-number">{{ total_events|default(0, true) }}</div>
+                    <div class="stat-sub">{{ month_label|default('This month', true) }}</div>
                 </div>
                 <div class="stat-icon" style="color:#22c55e;"><i class="fas fa-calendar-alt"></i></div>
             </div>
@@ -995,7 +1020,7 @@
         <!-- TWO PIE CHARTS -->
         <div class="charts-row">
             <div class="chart-box">
-                <h3><i class="fas fa-file-alt"></i> Document Status <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
+                <h3><i class="fas fa-file-alt"></i> Document Status <span class="month-tag">{{ month_label|default('This month', true) }}</span></h3>
                 <div class="chart-container-pie">
                     <canvas id="docStatusChart"></canvas>
                 </div>
@@ -1007,7 +1032,7 @@
                 </div>
             </div>
             <div class="chart-box">
-                <h3><i class="fas fa-calendar-alt"></i> Event Status <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
+                <h3><i class="fas fa-calendar-alt"></i> Event Status <span class="month-tag">{{ month_label|default('This month', true) }}</span></h3>
                 <div class="chart-container-pie">
                     <canvas id="eventStatusChart"></canvas>
                 </div>
@@ -1031,7 +1056,7 @@
         <div class="table-section">
             <div class="table-header">
                 <div class="table-header-left">
-                    <h3><i class="fas fa-clock"></i> Pending Requests <small style="font-weight:500;opacity:.7;">({{ month_label|default('Current Month', true) }})</small></h3>
+                    <h3><i class="fas fa-clock"></i> Pending Requests <span class="month-tag">{{ month_label|default('This month', true) }}</span></h3>
                     <span class="last-updated">
                         <i class="fas fa-sync-alt"></i>
                         Updated: <span id="lastUpdated">Just now</span>
