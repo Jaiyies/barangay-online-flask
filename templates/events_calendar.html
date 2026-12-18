@@ -1118,63 +1118,6 @@
     width: 100%;
 }
 
-/* ===== FORCE CENTER FIX FOR MOBILE ===== */
-@media (max-width: 576px) {
-    /* 1. I-override lahat ng existing na settings */
-    .custom-cal-top {
-        display: flex !important;
-        flex-direction: row !important; /* Siguraduhing row, hindi column */
-        justify-content: center !important; /* Force center */
-        align-items: center !important;
-        width: 100% !important;
-        padding: 0 !important; /* Alisin ang padding para walang bias */
-        gap: 8px !important;
-    }
-
-    /* 2. Ayusin ang Title (December 2026) */
-    .custom-cal-top h2 {
-        font-size: 1.25rem !important;
-        text-align: center !important;
-        margin: 0 !important;
-        padding: 0 5px !important;
-        flex: 0 1 auto !important; /* Huwag i-force na kumuha ng space, hayaan lang sa gitna */
-        white-space: nowrap !important; /* Huwag mag-wrap sa dalawang linya */
-        line-height: 1.2 !important;
-    }
-
-    /* 3. Siguraduhing maliit lang ang arrows at hindi mag-o-overflow */
-    .custom-nav-btn {
-        width: 34px !important;
-        height: 34px !important;
-        flex-shrink: 0 !important; /* Bawal lumaki o lumiit */
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        margin: 0 !important;
-    }
-
-    /* 4. Bottom buttons (Today, Month, Year) - pantay pantay at gitna */
-    .custom-cal-bottom {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: center !important;
-        width: 100% !important;
-        gap: 8px !important;
-        margin-top: 15px !important;
-    }
-
-    .custom-cal-bottom > button,
-    .custom-dropdown {
-        flex: 1 1 30% !important; /* Hatiin sa tatlo */
-        min-width: 80px !important;
-        margin: 0 !important;
-    }
-
-    .custom-dropdown > button {
-        width: 100% !important;
-    }
-}
-
 .custom-cal-top h2 {
     font-size: 1.6rem;
     font-weight: 800;
@@ -1349,6 +1292,63 @@
     }
 }
 
+
+        /* ===== UI FIXES ===== */
+        /* Prev arrow, title, next arrow in one row: < January 2027 > */
+        .custom-cal-top { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 18px; width: 100%; }
+        .custom-cal-top h2 { min-width: 220px; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .custom-nav-btn { flex-shrink: 0; }
+        .custom-nav-btn:focus-visible { outline: 2px solid var(--primary-400); outline-offset: 2px; }
+        .custom-nav-btn:focus:not(:focus-visible) { outline: none; }
+
+
+        /* Calendar fills the space under the custom header instead of overflowing it (last week was cut off) */
+        #calendar { position: relative; flex: 1 1 0; min-height: 380px; height: auto; }
+        #calendar > .fc { position: absolute; inset: 0; }
+        .fc { --fc-border-color: var(--neutral-100); --fc-today-bg-color: transparent; }
+
+        /* Month/Year dropdowns were clipped by overflow:hidden on the panel */
+        .calendar-panel { overflow: visible; }
+        .custom-cal-header { position: relative; z-index: 20; }
+        .custom-view-btn { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; min-width: 96px; }
+        .custom-view-btn.active { box-shadow: 0 4px 10px rgba(26, 107, 66, 0.2); }
+
+        /* Event pills no longer clipped on the right edge */
+        .fc .fc-daygrid-event-harness { width: auto !important; }
+        .fc .fc-daygrid-event { margin: 1px 4px !important; }
+        .fc .fc-more-popover { z-index: 50; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-xl); }
+
+        /* Clearer day cells */
+        .fc .fc-daygrid-day { cursor: pointer; transition: background 0.15s ease; }
+        .fc .fc-daygrid-day:hover { background: var(--primary-50); }
+        .fc .fc-day-other .fc-daygrid-day-number { opacity: 0.4; }
+        .fc .fc-daygrid-day.selected-day { box-shadow: inset 0 0 0 2px var(--primary-400); }
+        .fc .fc-daygrid-day.fc-day-today { background: var(--primary-50) !important; }
+
+        /* Layout: don't force a height that squashes the panels */
+        .split-view { height: calc(100vh - 250px); min-height: 640px; align-items: stretch; }
+        .details-panel { min-height: 0; }
+
+        @media (max-width: 1200px) {
+            .split-view { height: auto; min-height: 0; }
+            .calendar-panel { height: 640px; }
+            .details-panel { min-height: 260px; }
+        }
+        @media (max-width: 992px) {
+            .calendar-panel { height: 640px; min-height: 640px; }
+        }
+        @media (max-width: 576px) {
+            .calendar-panel { height: 620px; min-height: 620px; }
+            .header-title-section h1 { gap: 12px; }
+            .header-title-section h1 i { width: 44px; height: 44px; padding: 0; font-size: 1.15rem; flex-shrink: 0; }
+            .header-title-section .subtitle { margin-left: 0; }
+            .custom-view-btn { min-width: 0; padding: 8px 10px; }
+            .custom-cal-top { gap: 8px; }
+            .custom-cal-top h2 { min-width: 0; flex: 1; font-size: 1.25rem; }
+            .fc .fc-event, .fc-event-title-custom { font-size: 0.65rem !important; }
+            .fc-event { padding: 2px 5px !important; margin: 1px 2px !important; border-radius: 6px !important; }
+            .details-panel { min-height: 220px; }
+        }
     </style>
     <script src="{{ url_for('static', filename='translations.js') }}"></script>
 </head>
@@ -1846,6 +1846,15 @@
         }
     }
 
+    // On stacked (tablet/mobile) layouts, bring the details panel into view after picking a date
+    function scrollDetailsIntoView() {
+        if (window.innerWidth > 1200) return;
+        const panel = document.getElementById('detailsPanel');
+        if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.85) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
     async function fetchEvents() {
         try {
             const response = await fetch('/api/events/approved');
@@ -1880,6 +1889,7 @@
                 list: savedLang === 'tl' ? 'Listahan' : 'list'
             },
             height: '100%',
+            expandRows: true,
             // ✅ DONE events: gray color | UPCOMING events: green
             events: eventsData.map(e => {
                 const isDone = e.is_done === true;
@@ -1902,15 +1912,15 @@
                     html: `<div class="fc-event-title-custom" title="${arg.event.title}">${arg.event.title}</div>` 
                 };
             },
-            dayMaxEvents: 3,
+            dayMaxEvents: true,
             eventClick: function(info) {
-                renderDetails(info.event.startStr);
+                renderDetails(info.event.startStr); scrollDetailsIntoView();
                 document.querySelectorAll('.fc-daygrid-day').forEach(d => d.classList.remove('selected-day'));
                 const dayEl = info.el.closest('td.fc-daygrid-day') || info.el.closest('.fc-daygrid-day');
                 if (dayEl) dayEl.classList.add('selected-day');
             },
             dateClick: function(info) {
-                renderDetails(info.dateStr);
+                renderDetails(info.dateStr); scrollDetailsIntoView();
                 document.querySelectorAll('.fc-daygrid-day').forEach(d => d.classList.remove('selected-day'));
                 info.dayEl.classList.add('selected-day');
             },
@@ -1943,8 +1953,8 @@
             const yearBtn = document.getElementById('customYearBtn');
 
             if (todayBtn) todayBtn.textContent = (lang === 'tl') ? 'Ngayon' : 'Today';
-            if (monthBtn) monthBtn.innerHTML = ((lang === 'tl') ? 'Buwan' : 'Month') + ' <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 5px;"></i>';
-            if (yearBtn) yearBtn.innerHTML = ((lang === 'tl') ? 'Taon' : 'Year') + ' <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 5px;"></i>';
+            if (monthBtn) monthBtn.innerHTML = monthName + ' <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 5px;"></i>';
+            if (yearBtn) yearBtn.innerHTML = date.getFullYear() + ' <i class="fas fa-chevron-down" style="font-size: 0.7em; margin-left: 5px;"></i>';
 
             const monthLinks = document.querySelectorAll('#monthDropdown a');
             monthLinks.forEach((link, index) => {
