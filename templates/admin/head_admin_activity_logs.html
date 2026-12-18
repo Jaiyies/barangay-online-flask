@@ -371,6 +371,7 @@
         }
         .admin-badge.head-admin { background: #fef3c7; color: #92400e; }
         .admin-badge.doc-admin { background: #dbeafe; color: #1e40af; }
+        .admin-badge.court-admin { background: #dcfce7; color: #166534; }
         .admin-badge.resident { background: #f3f4f6; color: #374151; }
         .admin-badge.deleted-admin { background: #f0f2f5; color: #8a9a8f; }
 
@@ -465,9 +466,13 @@
         <!-- FILTER DROPDOWN -->
         {% if session.role == 'head_admin' %}
         <select class="navbar-filter" id="roleFilter" onchange="filterLogs()">
-            <option value="all">All Users</option>
-            <option value="resident">Residents Only</option>
-            <option value="admin">Admins Only</option>
+            <option value="all">All Admins</option>
+            <option value="head_admin">Head Admin</option>
+            <option value="admin_documents">Documents</option>
+            <option value="admin_court_1">Court 1</option>
+            <option value="admin_court_2">Court 2</option>
+            <option value="admin_court_3">Court 3</option>
+            <option value="admin_court_4">Court 4</option>
         </select>
         {% endif %}
     </div>
@@ -548,14 +553,14 @@
                 </thead>
                 <tbody>
                     {% for log in logs %}
-                    <tr data-role="{{ log.role if log.role else 'resident' }}">
+                    <tr data-role="{{ log.role or '' }}">
                         <td>{{ loop.index }}</td>
                         <td>
                             {% if log.first_name %}
                                 <span class="admin-badge 
                                     {% if log.role == 'head_admin' %}head-admin
                                     {% elif log.role == 'admin_documents' %}doc-admin
-                                    {% elif log.role == 'resident' or not log.role %}resident{% endif %}">
+                                    {% elif log.role and log.role.startswith('admin_court') %}court-admin{% endif %}">
                                     <i class="fas fa-user"></i>
                                     {{ log.first_name }} {{ log.last_name }}
                                 </span>
@@ -764,14 +769,7 @@
             
             const matchesSearch = text.includes(search);
             
-            let matchesFilter = false;
-            if (roleFilter === 'all') {
-                matchesFilter = true;
-            } else if (roleFilter === 'admin') {
-                matchesFilter = (rowRole !== 'resident' && rowRole !== '');
-            } else if (roleFilter === 'resident') {
-                matchesFilter = (rowRole === 'resident' || rowRole === '');
-            }
+            const matchesFilter = (roleFilter === 'all') || (rowRole === roleFilter);
 
             if (matchesSearch && matchesFilter) {
                 row.style.display = '';

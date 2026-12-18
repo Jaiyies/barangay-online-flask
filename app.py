@@ -3385,14 +3385,17 @@ def admin_activity_logs():
     role = session.get('role')
     
     if role == 'head_admin':
-        # BAGONG DAGDAG: Isinama ang u.role sa SELECT
-        cursor.execute("""
+        # Admin accounts lang: INNER JOIN + role filter para walang residents
+        # (at walang deleted users na admin_id = NULL) sa logs
+        placeholders = ','.join(['%s'] * len(ADMIN_ROLES))
+        cursor.execute(f"""
             SELECT l.*, u.first_name, u.last_name, u.role
             FROM admin_activity_logs l
-            LEFT JOIN users u ON l.admin_id = u.id
+            INNER JOIN users u ON l.admin_id = u.id
+            WHERE u.role IN ({placeholders})
             ORDER BY l.created_at DESC
             LIMIT 100
-        """)
+        """, tuple(ADMIN_ROLES))
         logs = cursor.fetchall()
         conn.close()
         return render_template('admin/head_admin_activity_logs.html', logs=logs)
