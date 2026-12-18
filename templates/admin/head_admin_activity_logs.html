@@ -543,7 +543,6 @@
             <table id="logsTable">
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>User</th>
                         <th>Action</th>
                         <th>ID</th>
@@ -554,7 +553,6 @@
                 <tbody>
                     {% for log in logs %}
                     <tr data-role="{{ log.role or '' }}">
-                        <td>{{ loop.index }}</td>
                         <td>
                             {% if log.first_name %}
                                 <span class="admin-badge 
