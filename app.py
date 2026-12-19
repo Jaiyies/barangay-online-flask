@@ -5355,25 +5355,36 @@ _ADMIN_EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
 @app.route('/admin/request-password-change', methods=['POST'])
 @limiter.limit("5 per hour")
 def admin_request_password_change():
+    tag = '[ADMIN-PW-REQUEST]'
+    reasons = []
+    def dbg(msg):
+        print(msg)
+        reasons.append(msg.replace(tag, '').strip())
     generic_msg = 'If that admin account exists, your request was sent to the Head Admin.'
     email = request.form.get('email', '').strip().lower()
+    dbg(f"{tag} received request for: {email!r}")
 
     if not _ADMIN_EMAIL_RE.match(email) or len(email) > 254:
+        dbg(f"{tag} STOP: invalid email format")
         flash('Enter a valid admin email.', 'danger')
         return redirect(url_for('login'))
 
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
     try:
-        placeholders = ','.join(['%s'] * len(SECONDARY_ADMIN_ROLES))
-        cursor.execute(
-            f"SELECT id, first_name, last_name, email, role FROM users "
-            f"WHERE LOWER(email) = %s AND role IN ({placeholders})",
-            (email, *SECONDARY_ADMIN_ROLES))
+        # 1. Find the requesting admin
+        cursor.execute("SELECT id, first_name, last_name, email, role FROM users WHERE LOWER(email) = %s", (email,))
         requester = cursor.fetchone()
 
-        if requester:
-            # One request per hour per admin, so the Head Admin is not spammed
+        if not requester:
+            dbg(f"{tag} STOP: no user with that email")
+        elif requester['role'] not in SECONDARY_ADMIN_ROLES:
+            dbg(f"{tag} STOP: user found but role is {requester['role']!r}, "
+                  f"not a secondary admin ({SECONDARY_ADMIN_ROLES})")
+        else:
+            dbg(f"{tag} requester OK: id={requester['id']} role={requester['role']}")
+
+            # 2. One request per hour per admin
             cursor.execute("""
                 SELECT COUNT(*) AS c FROM admin_activity_logs
                 WHERE admin_id = %s AND action = 'password_change_request'
@@ -5381,7 +5392,9 @@ def admin_request_password_change():
             """, (requester['id'],))
             recent = (cursor.fetchone() or {}).get('c', 0) or 0
 
-            if recent == 0:
+            if recent > 0:
+                dbg(f"{tag} STOP: this admin already requested {recent}x within the last hour (anti-spam)")
+            else:
                 role_display = {
                     'admin_documents': 'Documents Admin',
                     'admin_court_1': 'Court 1 Admin',
@@ -5391,24 +5404,39 @@ def admin_request_password_change():
                 }.get(requester['role'], 'Admin')
                 full_name = f"{requester['first_name']} {requester['last_name']}"
 
+                # 3. Find Head Admins
                 cursor.execute("SELECT id, first_name, email FROM users WHERE role = 'head_admin'")
                 head_admins = cursor.fetchall()
+                dbg(f"{tag} head admins found: {[h['email'] for h in head_admins]}")
+                if not head_admins:
+                    dbg(f"{tag} STOP: no user has role 'head_admin', so nobody to email")
 
-                cursor.execute("""
-                    INSERT INTO admin_activity_logs (admin_id, action, document_id, details)
-                    VALUES (%s, %s, %s, %s)
-                """, (requester['id'], 'password_change_request', None,
-                      f'{role_display} requested a password change from the login page.'))
-                conn.commit()
+                # 4. Activity log (own try, so a log problem never blocks the email)
+                try:
+                    cursor.execute("""
+                        INSERT INTO admin_activity_logs (admin_id, action, document_id, details)
+                        VALUES (%s, %s, %s, %s)
+                    """, (requester['id'], 'password_change_request', None,
+                          f'{role_display} requested a password change from the login page.'))
+                    conn.commit()
+                    dbg(f"{tag} activity log saved")
+                except Exception as log_err:
+                    conn.rollback()
+                    dbg(f"{tag} activity log FAILED (continuing): {log_err}")
 
+                # 5. Notify + email every Head Admin
                 for ha in head_admins:
-                    create_notification(
-                        ha['id'],
-                        '🔐 Password Change Request',
-                        f'{full_name} ({role_display}) requested a password change from the login page.',
-                        'password_change_request',
-                        link='/admins'
-                    )
+                    try:
+                        create_notification(
+                            ha['id'],
+                            '🔐 Password Change Request',
+                            f'{full_name} ({role_display}) requested a password change from the login page.',
+                            'password_change_request',
+                            link='/admins'
+                        )
+                    except Exception as n_err:
+                        dbg(f"{tag} notification FAILED for {ha['email']}: {n_err}")
+
                     body_html = f"""
                     <html><body style="font-family:Arial,sans-serif;padding:20px;background:#f4f8f5;">
                         <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;padding:30px;">
@@ -5425,12 +5453,20 @@ def admin_request_password_change():
                         </div>
                     </body></html>
                     """
-                    send_email(ha['email'], f'Password Change Request - {role_display}', body_html)
+                    ok = send_email(ha['email'], f'Password Change Request - {role_display}', body_html)
+                    dbg(f"{tag} email to head admin {ha['email']}: {'SENT' if ok else 'FAILED (see Brevo error above)'}")
     except Exception as e:
-        conn.rollback()
-        print(f"Admin password change request error: {e}")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        dbg(f"{tag} UNEXPECTED ERROR: {e}")
     finally:
         conn.close()
+
+    # TEMPORARY: set DEBUG_PW_REQUEST=1 in .env to see why nothing was sent. Remove after testing.
+    if os.getenv('DEBUG_PW_REQUEST') == '1':
+        flash('DEBUG: ' + ' | '.join(reasons or ['no steps ran']), 'warning')
 
     # Same message whether or not the account exists
     flash(generic_msg, 'success')
