@@ -584,6 +584,10 @@
         .reset-btn:focus-visible, .reset-back:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; }
         .reset-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; margin-left: 4px; color: #6b8475; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
         .reset-back:hover { color: #0f3d2a; }
+        .reset-hint { color: #6b8475; font-size: 0.8rem; line-height: 1.5; margin: 8px 0 0 16px; }
+        .reset-head-note { margin-top: 14px; margin-left: 4px; color: #6b8475; font-size: 0.8rem; }
+        .reset-head-note a { color: #d97706; font-weight: 600; text-decoration: none; }
+        .reset-head-note a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -725,12 +729,14 @@
                         <h3>Request Password Change</h3>
                         <p>Request a password reset from the Head Admin. For security, only the Head Admin can set a new password.</p>
                         <form method="POST" action="/admin/request-password-change" id="adminResetForm">
-                            <label for="adminResetEmail">Your admin email</label>
-                            <input type="email" name="email" id="adminResetEmail" placeholder="admin@gmail.com" autocomplete="email" required>
+                            <label for="adminResetEmail">Your own admin account email</label>
+                            <input type="email" name="email" id="adminResetEmail" placeholder="The email you use to sign in" autocomplete="email" required>
+                            <div class="reset-hint">Enter the email of the account that can't sign in, not the Head Admin's email. We'll notify the Head Admin for you.</div>
                             <div class="reset-error" id="adminResetError" role="alert"></div>
                             <button type="submit" class="reset-btn"><i class="fas fa-lock"></i> Request Change</button>
                         </form>
                         <a href="#" class="reset-back" id="adminResetBack"><i class="fas fa-arrow-left"></i> Back to sign in</a>
+                        <div class="reset-head-note">Are you the Head Admin? <a href="{{ url_for('forgot_password') }}">Reset with an email code</a></div>
                     </div>
                 </div>
             </div>
@@ -874,7 +880,7 @@
                 if (!ok) {
                     e.preventDefault();
                     adminResetEmail.classList.add('invalid');
-                    adminResetError.textContent = 'Enter a valid admin email, like admin@gmail.com.';
+                    adminResetError.textContent = 'Enter a valid email address.';
                     adminResetEmail.focus();
                 } else {
                     adminResetEmail.value = v;
