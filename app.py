@@ -5448,11 +5448,10 @@ def admin_request_password_change():
                                 <tr><td><strong>Email:</strong> {esc(requester['email'])}</td></tr>
                                 <tr><td><strong>Role:</strong> {role_display}</td></tr>
                             </table>
-                            <p style="color:#64748b;font-size:13px;">Open Admin Management to set a new password for this account.</p>
-                            <p><a href="{BASE_URL}/admins" style="display:inline-block;background:#0f3d2a;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;">Open Admin Management</a></p>
+                            <p style="color:#64748b;font-size:13px;line-height:1.6;">Log in as Head Admin, then open <strong>Admin Management</strong> to set a new password for this account.</p>
+                            <p><a href="{BASE_URL}/login" style="display:inline-block;background:#0f3d2a;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;">Log in as Head Admin</a></p>
                             <p style="color:#64748b;font-size:12px;line-height:1.6;">If the button doesn't work, copy this link into your browser:<br>
-                                <a href="{BASE_URL}/admins" style="color:#228b54;word-break:break-all;">{BASE_URL}/admins</a><br>
-                                You will need to log in as Head Admin first.</p>
+                                <a href="{BASE_URL}/login" style="color:#228b54;word-break:break-all;">{BASE_URL}/login</a></p>
                         </div>
                     </body></html>
                     """
