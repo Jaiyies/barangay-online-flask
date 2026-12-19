@@ -1141,7 +1141,6 @@
             border: 1px solid var(--neutral-100);
         }
 
-                /* 👇 IDAGDAG ITO 👇 */
         .status-badge.cancelled {
             background: #fef2f2;
             color: #dc2626;
@@ -1416,12 +1415,6 @@
         .btn-close-detail:hover { background: var(--primary-800); color: white; border-color: var(--primary-800); }
 
         /* ===== RESPONSIVE ===== */
-        @media (max-width: 1200px) {
-            .split-view { flex-direction: column; height: auto; }
-            .calendar-panel, .details-panel { flex: none; width: 100%; }
-            .calendar-panel { min-height: 550px; }
-        }
-
         @media (max-width: 992px) {
             .sidebar { 
                 width: 80px; 
@@ -2005,8 +1998,7 @@
                                 {% endif %}
                             </span>
 
-                            <!-- 👇 IDAGDAG ITO 👇 -->
-                            {% if req.status == 'pending' %}
+                                                        {% if req.status == 'pending' %}
                             <button type="button" class="btn-cancel" data-request-id="{{ req.id }}" onclick="cancelRequest('doc', this.dataset.requestId, this)">
                                 <i class="fas fa-times-circle"></i> Cancel
                             </button>
@@ -2074,13 +2066,11 @@
                                 {% endif %}
                             </span>
 
-                            <!-- 👇 IDAGDAG ITO 👇 -->
-                            {% if req.status == 'pending' %}
-                            <button class="btn-cancel" data-request-id="{{ req.id }}" onclick="cancelRequest('event', this.dataset.requestId, this)">
+                                                        {% if req.status == 'pending' %}
+                            <button type="button" class="btn-cancel" data-request-id="{{ req.id }}" onclick="cancelRequest('event', this.dataset.requestId, this)">
                                 <i class="fas fa-times-circle"></i> Cancel
                             </button>
                             {% endif %}
-                            <!-- 👆 HANGGANG DITO 👆 -->
 
                             <button class="btn-view"
                                 data-name="{{ req.event_name }}"
@@ -2528,7 +2518,7 @@
         }
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') { closeDocumentModal(); closeEventModal(); }
+            if (e.key === 'Escape') { closeDocumentModal(); closeEventModal(); closeCancelModal(); }
         });
 
         function showDocumentModal(btn) {
@@ -2565,15 +2555,11 @@
                 closeDocumentModal();
             } else if (e.target.id === 'eventModal') {
                 closeEventModal();
-                  } else if (e.target.id === 'cancelModal') {  // 👈 ITO YUNG STEP 3
+        } else if (e.target.id === 'cancelModal') {
                 closeCancelModal();
-                
             }
         });
 
-                function closeEventModal() {
-            document.getElementById('eventModal').classList.add('hidden');
-        }
         // ===== CANCEL REQUEST LOGIC (CUSTOM MODAL) =====
         let currentCancelType = null;
         let currentCancelId = null;
@@ -2591,6 +2577,11 @@
 
         function closeCancelModal() {
             document.getElementById('cancelModal').classList.add('hidden');
+            const cBtn = document.getElementById('confirmCancelBtn');
+            if (cBtn) {
+                cBtn.innerHTML = '<i class="fas fa-times-circle"></i> Yes, Cancel';
+                cBtn.disabled = false;
+            }
             currentCancelType = null;
             currentCancelId = null;
             currentCancelBtn = null;
@@ -2641,8 +2632,12 @@
                     // 4. Palitan ang itsura ng Status Badge
                     if (statusBadge) {
                         statusBadge.className = 'status-badge cancelled'; // Palitan ng class
-                        statusBadge.innerHTML = '<i class="fas fa-ban"></i> Cancelled'; // Palitan ang text
+                        statusBadge.innerHTML = '<i class="fas fa-ban"></i> <span data-translate="cancelled">Cancelled</span>';
                     }
+
+                    // Update din ang View button para tama ang lalabas sa details modal
+                    const viewBtn = requestCard.querySelector('.btn-view');
+                    if (viewBtn) viewBtn.dataset.status = 'Cancelled';
 
                     // 5. Itago ang Cancel button
                     btnElement.style.display = 'none';
@@ -2681,8 +2676,9 @@
                 confirmBtn.disabled = false;
                 closeCancelModal();
             });
+        }
 
- // ===== AUTO-HIDE APPROVED REQUESTS OLDER THAN 30 DAYS =====
+        // ===== AUTO-HIDE APPROVED REQUESTS OLDER THAN 30 DAYS =====
         (function autoHideOldApprovedRequests() {
             const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
             const now = Date.now();
@@ -2709,18 +2705,8 @@
         })();
     </script>
 
-     <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
-       <script>
-        window.addEventListener('pageshow', function(event) {
-            if (event.persisted) {
-                window.location.reload();
-            }
-        });
-        }
-    </script>
-
-     <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
-       <script>
+    <!-- ===== ANTI-BACK BUTTON SCRIPT ===== -->
+    <script>
         window.addEventListener('pageshow', function(event) {
             if (event.persisted) {
                 window.location.reload();
