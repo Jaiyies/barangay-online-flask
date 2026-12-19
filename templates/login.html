@@ -568,6 +568,22 @@
             .login-image-content h1 { font-size: 1.5rem; }
             .badge-group span { font-size: 0.6rem; padding: 4px 10px; }
         }
+        /* ===== ADMIN REQUEST PASSWORD CHANGE CARD ===== */
+        .reset-card { background: #f8fafc; border: 1px solid #e8f0ec; border-radius: 24px; padding: 30px; }
+        .reset-card[hidden] { display: none; }
+        .reset-icon { width: 70px; height: 70px; border-radius: 20px; background: #fef9e3; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 22px; }
+        .reset-card h3 { font-size: 1.3rem; font-weight: 700; color: #0f3d2a; margin-bottom: 8px; }
+        .reset-card p { color: #6b8475; font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; }
+        .reset-card label { display: block; font-size: 0.8rem; font-weight: 600; color: #0f3d2a; margin-bottom: 6px; }
+        .reset-card input[type="email"] { width: 100%; padding: 12px 16px; border: 1.5px solid #dde8e1; border-radius: 28px; font-size: 0.95rem; font-family: inherit; background: white; }
+        .reset-card input[type="email"]:focus { outline: none; border-color: #d97706; box-shadow: 0 0 0 4px rgba(217,119,6,0.12); }
+        .reset-card input[type="email"].invalid { border-color: #ef4444; }
+        .reset-error { color: #991b1b; font-size: 0.78rem; margin: 6px 0 0 16px; min-height: 16px; }
+        .reset-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 14px 28px; border: none; border-radius: 50px; background: #d97706; color: white; font-size: 0.95rem; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.3s ease; }
+        .reset-btn:hover { background: #b45309; transform: translateY(-2px); box-shadow: 0 10px 24px -10px #d97706; }
+        .reset-btn:focus-visible, .reset-back:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; }
+        .reset-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; margin-left: 4px; color: #6b8475; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+        .reset-back:hover { color: #0f3d2a; }
     </style>
 </head>
 <body>
@@ -694,7 +710,7 @@
                             {% endif %}
                         </div>
                         <div class="forgot-password-link">
-                            <a href="{{ url_for('forgot_password') }}">
+                            <a href="#" id="adminForgotLink">
                                 <i class="fas fa-key"></i> Forgot Password?
                             </a>
                         </div>
@@ -702,6 +718,20 @@
                             <i class="fas fa-shield-alt"></i> Sign In as Admin
                         </button>
                     </form>
+
+                    <!-- ===== ADMIN: REQUEST PASSWORD CHANGE CARD ===== -->
+                    <div class="reset-card" id="adminResetCard" hidden>
+                        <div class="reset-icon"><i class="fas fa-paper-plane"></i></div>
+                        <h3>Request Password Change</h3>
+                        <p>Request a password reset from the Head Admin. For security, only the Head Admin can set a new password.</p>
+                        <form method="POST" action="/admin/request-password-change" id="adminResetForm">
+                            <label for="adminResetEmail">Your admin email</label>
+                            <input type="email" name="email" id="adminResetEmail" placeholder="admin@gmail.com" autocomplete="email" required>
+                            <div class="reset-error" id="adminResetError" role="alert"></div>
+                            <button type="submit" class="reset-btn"><i class="fas fa-lock"></i> Request Change</button>
+                        </form>
+                        <a href="#" class="reset-back" id="adminResetBack"><i class="fas fa-arrow-left"></i> Back to sign in</a>
+                    </div>
                 </div>
             </div>
 
@@ -811,6 +841,49 @@
                     }, 1000);
                 }
             }
+
+            // Admin: Forgot Password -> Request Password Change card
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const adminResetCard = document.getElementById('adminResetCard');
+            const adminResetEmail = document.getElementById('adminResetEmail');
+            const adminResetError = document.getElementById('adminResetError');
+            const adminEmailInput = document.getElementById('adminEmailInput');
+
+            document.getElementById('adminForgotLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                adminResetEmail.value = adminEmailInput.value.trim();
+                adminLoginForm.hidden = true;
+                adminLoginForm.style.display = 'none';
+                adminResetCard.hidden = false;
+                adminResetEmail.focus();
+            });
+
+            document.getElementById('adminResetBack').addEventListener('click', function(e) {
+                e.preventDefault();
+                adminResetCard.hidden = true;
+                adminLoginForm.hidden = false;
+                adminLoginForm.style.display = '';
+                adminResetError.textContent = '';
+                adminResetEmail.classList.remove('invalid');
+                adminEmailInput.focus();
+            });
+
+            document.getElementById('adminResetForm').addEventListener('submit', function(e) {
+                const v = adminResetEmail.value.trim();
+                const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+                if (!ok) {
+                    e.preventDefault();
+                    adminResetEmail.classList.add('invalid');
+                    adminResetError.textContent = 'Enter a valid admin email, like admin@gmail.com.';
+                    adminResetEmail.focus();
+                } else {
+                    adminResetEmail.value = v;
+                }
+            });
+            adminResetEmail.addEventListener('input', function() {
+                this.classList.remove('invalid');
+                adminResetError.textContent = '';
+            });
         })();
     </script>
 

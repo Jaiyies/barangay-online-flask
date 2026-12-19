@@ -6,6 +6,7 @@ import mysql.connector
 from werkzeug.security import check_password_hash, generate_password_hash
 from functools import wraps
 import os
+import re
 import time
 import datetime
 import random
@@ -630,6 +631,7 @@ def block_browser_navigation_and_maintenance():
     # --- PART B: MAINTENANCE CHECK (ISANG DB QUERY NA LANG) ---
     allowed_maintenance = ['login', 'static', 'login_google', 'authorize_google', 
                            'forgot_password', 'show_reset_page', 'verify_reset_code',
+                           'admin_request_password_change',
                            'robots_txt', 'google_verify']
     
     # Check maintenance mode ONCE for all non-admin users
@@ -670,6 +672,7 @@ def check_password_version():
     skip_endpoints = [
         'login', 'logout', 'static', 'login_google', 'authorize_google',
         'forgot_password', 'show_reset_page', 'verify_reset_code',
+        'admin_request_password_change',
         'index', 'register', 'about_us', 'faqs', 'barangay_map',
         'generate_qr_image', 'uploaded_file', 'robots_txt', 'google_verify'
     ]
@@ -5275,10 +5278,12 @@ def forgot_password():
 
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT id, first_name, email FROM users WHERE email = %s", (email,))
+    cursor.execute("SELECT id, first_name, email, role FROM users WHERE email = %s", (email,))
     user = cursor.fetchone()
     
-    if not user:
+    # Secondary admins cannot reset by email code: only the Head Admin can set their password.
+    # Same generic message so this does not reveal which emails are admins.
+    if not user or user.get('role') in SECONDARY_ADMIN_ROLES:
         conn.close()
         flash('If that email is registered, a reset code has been sent. Please check your inbox.', 'info')
         return redirect(url_for('forgot_password'))
@@ -5338,6 +5343,98 @@ def forgot_password():
     
     flash('A 6-digit reset code has been sent to your email. Check your inbox.', 'info')
     return redirect(url_for('show_reset_page'))
+
+# ============================================================
+# ADMIN: REQUEST PASSWORD CHANGE FROM LOGIN PAGE (not logged in)
+# Only the Head Admin can set a new password for secondary admins.
+# ============================================================
+SECONDARY_ADMIN_ROLES = ['admin_documents', 'admin_court_1', 'admin_court_2',
+                         'admin_court_3', 'admin_court_4']
+_ADMIN_EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+
+@app.route('/admin/request-password-change', methods=['POST'])
+@limiter.limit("5 per hour")
+def admin_request_password_change():
+    generic_msg = 'If that admin account exists, your request was sent to the Head Admin.'
+    email = request.form.get('email', '').strip().lower()
+
+    if not _ADMIN_EMAIL_RE.match(email) or len(email) > 254:
+        flash('Enter a valid admin email.', 'danger')
+        return redirect(url_for('login'))
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        placeholders = ','.join(['%s'] * len(SECONDARY_ADMIN_ROLES))
+        cursor.execute(
+            f"SELECT id, first_name, last_name, email, role FROM users "
+            f"WHERE LOWER(email) = %s AND role IN ({placeholders})",
+            (email, *SECONDARY_ADMIN_ROLES))
+        requester = cursor.fetchone()
+
+        if requester:
+            # One request per hour per admin, so the Head Admin is not spammed
+            cursor.execute("""
+                SELECT COUNT(*) AS c FROM admin_activity_logs
+                WHERE admin_id = %s AND action = 'password_change_request'
+                  AND created_at > (NOW() - INTERVAL 1 HOUR)
+            """, (requester['id'],))
+            recent = (cursor.fetchone() or {}).get('c', 0) or 0
+
+            if recent == 0:
+                role_display = {
+                    'admin_documents': 'Documents Admin',
+                    'admin_court_1': 'Court 1 Admin',
+                    'admin_court_2': 'Court 2 Admin',
+                    'admin_court_3': 'Court 3 Admin',
+                    'admin_court_4': 'Court 4 Admin',
+                }.get(requester['role'], 'Admin')
+                full_name = f"{requester['first_name']} {requester['last_name']}"
+
+                cursor.execute("SELECT id, first_name, email FROM users WHERE role = 'head_admin'")
+                head_admins = cursor.fetchall()
+
+                cursor.execute("""
+                    INSERT INTO admin_activity_logs (admin_id, action, document_id, details)
+                    VALUES (%s, %s, %s, %s)
+                """, (requester['id'], 'password_change_request', None,
+                      f'{role_display} requested a password change from the login page.'))
+                conn.commit()
+
+                for ha in head_admins:
+                    create_notification(
+                        ha['id'],
+                        '🔐 Password Change Request',
+                        f'{full_name} ({role_display}) requested a password change from the login page.',
+                        'password_change_request',
+                        link='/admins'
+                    )
+                    body_html = f"""
+                    <html><body style="font-family:Arial,sans-serif;padding:20px;background:#f4f8f5;">
+                        <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:16px;padding:30px;">
+                            <h2 style="color:#0f3d2a;">🔐 Password Change Request</h2>
+                            <p>Hello <strong>{esc(ha['first_name'])}</strong>,</p>
+                            <p>An admin cannot log in and asked for a password change.</p>
+                            <table style="background:#f8fafc;border-left:4px solid #1a5d3a;padding:16px;border-radius:10px;width:100%;">
+                                <tr><td><strong>Name:</strong> {esc(full_name)}</td></tr>
+                                <tr><td><strong>Email:</strong> {esc(requester['email'])}</td></tr>
+                                <tr><td><strong>Role:</strong> {role_display}</td></tr>
+                            </table>
+                            <p style="color:#64748b;font-size:13px;">Open Admin Management to set a new password for this account.</p>
+                            <p><a href="{BASE_URL}/admins" style="display:inline-block;background:#0f3d2a;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;">Open Admin Management</a></p>
+                        </div>
+                    </body></html>
+                    """
+                    send_email(ha['email'], f'Password Change Request - {role_display}', body_html)
+    except Exception as e:
+        conn.rollback()
+        print(f"Admin password change request error: {e}")
+    finally:
+        conn.close()
+
+    # Same message whether or not the account exists
+    flash(generic_msg, 'success')
+    return redirect(url_for('login'))
 
 @app.route('/reset-password', methods=['GET'])
 def show_reset_page():
